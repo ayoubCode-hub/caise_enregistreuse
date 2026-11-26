@@ -20,7 +20,7 @@
         }
     </style>
 </head>
-<body onload="window.print();">
+<body>
     <div class="ticket">
         <div class="center">
             <h2>RAPPORT Z (CLOTURE)</h2>
@@ -40,12 +40,12 @@
         <div class="divider"></div>
         <div class="bold">VENTES PAR MODE DE PAIEMENT</div>
         <table>
-            <tr><td class="left">Espèces</td><td class="right">{{ number_format($session->total_especes, 2) }} €</td></tr>
-            <tr><td class="left">Carte Bancaire</td><td class="right">{{ number_format($session->total_carte, 2) }} €</td></tr>
-            <tr><td class="left">Chèque</td><td class="right">{{ number_format($session->total_cheque, 2) }} €</td></tr>
+            <tr><td class="left">Espèces</td><td class="right">{{ number_format($session->total_especes, 2) }} DH</td></tr>
+            <tr><td class="left">Carte Bancaire</td><td class="right">{{ number_format($session->total_carte, 2) }} DH</td></tr>
+            <tr><td class="left">Chèque</td><td class="right">{{ number_format($session->total_cheque, 2) }} DH</td></tr>
             <tr class="bold">
                 <td class="left">TOTAL VENTES NET</td>
-                <td class="right">{{ number_format($session->total_ventes, 2) }} €</td>
+                <td class="right">{{ number_format($session->total_ventes, 2) }} DH</td>
             </tr>
         </table>
 
@@ -56,27 +56,27 @@
                 $entrees = $session->mouvements->where('type_mouvement', 'entree')->sum('montant');
                 $sorties = $session->mouvements->where('type_mouvement', 'sortie')->sum('montant');
             @endphp
-            <tr><td class="left">Entrées (+)</td><td class="right">{{ number_format($entrees, 2) }} €</td></tr>
-            <tr><td class="left">Sorties (-)</td><td class="right">{{ number_format($sorties, 2) }} €</td></tr>
+            <tr><td class="left">Entrées (+)</td><td class="right">{{ number_format($entrees, 2) }} DH</td></tr>
+            <tr><td class="left">Sorties (-)</td><td class="right">{{ number_format($sorties, 2) }} DH</td></tr>
         </table>
 
         <div class="divider"></div>
         <div class="bold">BILAN ESPECES</div>
         <table>
-            <tr><td class="left">Fond Initial</td><td class="right">{{ number_format($session->fond_initial, 2) }} €</td></tr>
-            <tr><td class="left">Ventes Espèces</td><td class="right">{{ number_format($session->total_especes, 2) }} €</td></tr>
-            <tr><td class="left">Mouvements Net</td><td class="right">{{ number_format($entrees - $sorties, 2) }} €</td></tr>
+            <tr><td class="left">Fond Initial</td><td class="right">{{ number_format($session->fond_initial, 2) }} DH</td></tr>
+            <tr><td class="left">Ventes Espèces</td><td class="right">{{ number_format($session->total_especes, 2) }} DH</td></tr>
+            <tr><td class="left">Mouvements Net</td><td class="right">{{ number_format($entrees - $sorties, 2) }} DH</td></tr>
             <tr class="bold">
                 <td class="left">THEORIQUE</td>
-                <td class="right">{{ number_format($session->fond_initial + $session->total_especes + $entrees - $sorties, 2) }} €</td>
+                <td class="right">{{ number_format($session->fond_initial + $session->total_especes + $entrees - $sorties, 2) }} DH</td>
             </tr>
             <tr>
                 <td class="left">DECLARÉ EN CAISSE</td>
-                <td class="right">{{ number_format($session->fond_final, 2) }} €</td>
+                <td class="right">{{ number_format($session->fond_final, 2) }} DH</td>
             </tr>
             <tr class="bold">
                 <td class="left">ECART</td>
-                <td class="right">{{ number_format($session->ecart, 2) }} €</td>
+                <td class="right">{{ number_format($session->ecart, 2) }} DH</td>
             </tr>
         </table>
         
@@ -85,5 +85,28 @@
             <p>FIN DU RAPPORT</p>
         </div>
     </div>
+    <script>
+        window.addEventListener('load', async () => {
+            const data = {
+                sessionId: @json($session->id),
+                cashier: @json($session->user->name ?? 'Admin'),
+                openedAt: @json($session->ouverture_at->format('d/m/Y H:i')),
+                closedAt: @json($session->fermeture_at ? $session->fermeture_at->format('d/m/Y H:i') : now()->format('d/m/Y H:i')),
+                total: @json((float) $session->total_ventes),
+                lines: [
+                    { label: 'Especes', amount: @json((float) $session->total_especes) },
+                    { label: 'Carte bancaire', amount: @json((float) $session->total_carte) },
+                    { label: 'Cheque', amount: @json((float) $session->total_cheque) },
+                ],
+            };
+
+            try {
+                if (window.electronAPI && await window.electronAPI.printRapportZ(data)) return;
+            } catch (error) {
+                console.error('Impression thermique indisponible :', error);
+            }
+            window.print();
+        });
+    </script>
 </body>
 </html>

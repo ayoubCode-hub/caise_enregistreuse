@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Détails de l\'Article')
+@section('title', __('Product details'))
 
-@section('page-title', 'Détails de l\'Article')
-@section('page-description', 'Informations complètes sur le produit')
+@section('page-title', __('Product details'))
+@section('page-description', __('Complete product information'))
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -29,8 +29,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- Image -->
                 <div>
-                    @if($article->image)
-                        <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->nom }}" class="w-full h-64 object-cover rounded-lg">
+                    @if($article->image_url)
+                        <img src="{{ $article->image_url }}" alt="{{ $article->nom }}" referrerpolicy="no-referrer" class="w-full h-64 object-cover rounded-lg">
                     @else
                         <div class="w-full h-64 bg-gray-200 rounded-lg flex items-center justify-center">
                             <svg class="w-24 h-24 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -61,11 +61,11 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <p class="text-sm text-gray-500">Prix de vente</p>
-                            <p class="text-2xl font-bold text-blue-600">{{ number_format($article->prix, 2) }} €</p>
+                            <p class="text-2xl font-bold text-blue-600">{{ number_format($article->prix, 2) }} DH</p>
                         </div>
                         <div>
                             <p class="text-sm text-gray-500">Prix d'achat</p>
-                            <p class="text-gray-800 font-medium">{{ $article->prix_achat ? number_format($article->prix_achat, 2) . ' €' : 'Non défini' }}</p>
+                            <p class="text-gray-800 font-medium">{{ $article->prix_achat ? number_format($article->prix_achat, 2) . ' DH' : 'Non défini' }}</p>
                         </div>
                     </div>
 
@@ -76,7 +76,7 @@
                         </div>
                         <div>
                             <p class="text-sm text-gray-500">Marge</p>
-                            <p class="text-gray-800 font-medium">{{ number_format($article->marge, 2) }} € ({{ number_format($article->taux_marge, 1) }}%)</p>
+                            <p class="text-gray-800 font-medium">{{ number_format($article->marge, 2) }} DH ({{ number_format($article->taux_marge, 1) }}%)</p>
                         </div>
                     </div>
 

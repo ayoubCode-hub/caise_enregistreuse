@@ -4,16 +4,40 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Models\AuditLog;
+use App\Models\Category;
+use App\Models\Fournisseur;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ArticleController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $articles = Article::with('fournisseur')->paginate(10);
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'in:10,25,50,100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $perPage = (int) ($validated['per_page'] ?? 10);
+
+        $articles = Article::with('fournisseur')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('nom', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhere('categorie', 'like', "%{$search}%")
+                        ->orWhere('code_barre', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('nom')
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('articles.index', compact('articles'));
     }
 
@@ -22,8 +46,10 @@ class ArticleController extends Controller
      */
     public function create()
     {
-        $fournisseurs = \App\Models\Fournisseur::where('is_actif', true)->get();
-        return view('articles.create', compact('fournisseurs'));
+        $fournisseurs = Fournisseur::where('is_actif', true)->get();
+        $categories = Category::orderBy('nom')->get();
+
+        return view('articles.create', compact('fournisseurs', 'categories'));
     }
 
     /**
@@ -34,22 +60,20 @@ class ArticleController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'categorie' => 'nullable|string|max:255',
+            'categorie' => 'nullable|string|exists:categories,nom',
             'prix' => 'required|numeric|min:0',
             'prix_achat' => 'nullable|numeric|min:0',
             'taux_tva' => 'required|numeric|min:0|max:100',
             'quantite_stock' => 'required|integer|min:0',
             'stock_minimum' => 'required|integer|min:0',
-            'code_barre' => 'nullable|string|max:50|unique:articles,code_barre',
+            'code_barre' => 'required|string|max:50|unique:articles,code_barre',
             'fournisseur_id' => 'nullable|exists:fournisseurs,id',
             'is_actif' => 'boolean',
-            'image' => 'nullable|image|max:2048',
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'image_url' => ['nullable', 'url:http,https', 'max:2048'],
         ]);
 
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('articles', 'public');
-            $validated['image'] = $imagePath;
-        }
+        $this->applyImageInput($request, $validated);
 
         $article = Article::create($validated);
 
@@ -65,6 +89,7 @@ class ArticleController extends Controller
     public function show(string $id)
     {
         $article = Article::with('fournisseur', 'ligneFactures')->findOrFail($id);
+
         return view('articles.show', compact('article'));
     }
 
@@ -74,8 +99,11 @@ class ArticleController extends Controller
     public function edit(string $id)
     {
         $article = Article::with('fournisseur')->findOrFail($id);
-        $fournisseurs = \App\Models\Fournisseur::where('is_actif', true)->get();
-        return view('articles.edit', compact('article', 'fournisseurs'));
+        $fournisseurs = Fournisseur::where('is_actif', true)->get();
+        $categories = Category::orderBy('nom')->get();
+        $selectedCategory = $article->categorie;
+
+        return view('articles.edit', compact('article', 'fournisseurs', 'categories', 'selectedCategory'));
     }
 
     /**
@@ -88,26 +116,31 @@ class ArticleController extends Controller
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'categorie' => 'nullable|string|max:255',
+            'categorie' => 'nullable|string|exists:categories,nom',
             'prix' => 'required|numeric|min:0',
             'prix_achat' => 'nullable|numeric|min:0',
             'taux_tva' => 'required|numeric|min:0|max:100',
             'quantite_stock' => 'required|integer|min:0',
             'stock_minimum' => 'required|integer|min:0',
-            'code_barre' => 'nullable|string|max:50|unique:articles,code_barre,' . $id,
+            'code_barre' => 'required|string|max:50|unique:articles,code_barre,'.$id,
             'fournisseur_id' => 'nullable|exists:fournisseurs,id',
             'is_actif' => 'boolean',
-            'image' => 'nullable|image|max:2048',
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'image_url' => ['nullable', 'url:http,https', 'max:2048'],
+            'remove_image' => ['nullable', 'boolean'],
         ]);
 
         $oldValues = $article->toArray();
+        $oldImage = $article->image;
 
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('articles', 'public');
-            $validated['image'] = $imagePath;
-        }
+        $this->applyImageInput($request, $validated, $article);
+        unset($validated['remove_image']);
 
         $article->update($validated);
+
+        if ($oldImage && $oldImage !== $article->image && ! preg_match('#^https?://#i', $oldImage)) {
+            Storage::disk('public')->delete($this->storedImagePath($oldImage));
+        }
 
         AuditLog::log('update', 'articles', $article->id, $oldValues, $article->toArray(), 'Modification article');
 
@@ -121,6 +154,9 @@ class ArticleController extends Controller
     public function destroy(string $id)
     {
         $article = Article::findOrFail($id);
+        if ($article->ligneFactures()->exists() || $article->commandeArticles()->exists()) {
+            return back()->with('error', 'Cet article possède un historique de ventes ou de commandes. Désactivez-le au lieu de le supprimer.');
+        }
         $oldValues = $article->toArray();
         $article->delete();
 
@@ -138,12 +174,16 @@ class ArticleController extends Controller
         $article = Article::findOrFail($id);
 
         $validated = $request->validate([
-            'quantite' => 'required|integer',
+            'quantite' => 'required|integer|min:0',
             'motif' => 'required|string',
         ]);
 
-        $oldStock = $article->quantite_stock;
-        $article->update(['quantite_stock' => $validated['quantite']]);
+        $oldStock = DB::transaction(function () use ($article, $validated) {
+            $article = Article::whereKey($article->id)->lockForUpdate()->firstOrFail();
+            $oldStock = $article->quantite_stock;
+            $article->update(['quantite_stock' => $validated['quantite']]);
+            return $oldStock;
+        });
 
         AuditLog::log('ajuster_stock', 'articles', $article->id,
             ['ancien_stock' => $oldStock],
@@ -159,15 +199,61 @@ class ArticleController extends Controller
      */
     public function search(Request $request)
     {
-        $query = $request->get('q');
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'min:1', 'max:100'],
+        ]);
+        $search = trim($validated['q']);
+        if ($search === '') {
+            return response()->json([]);
+        }
+
         $articles = Article::where('is_actif', true)
-            ->where(function($q) use ($query) {
-                $q->where('code_barre', 'like', "%{$query}%")
-                  ->orWhere('nom', 'like', "%{$query}%")
-                  ->orWhere('categorie', 'like', "%{$query}%");
+            ->where(function ($query) use ($search) {
+                $query->where('code_barre', 'like', "%{$search}%")
+                    ->orWhere('nom', 'like', "%{$search}%")
+                    ->orWhere('categorie', 'like', "%{$search}%");
             })
+            ->orderBy('nom')
+            ->limit(20)
             ->get();
 
         return response()->json($articles);
+    }
+
+    private function applyImageInput(Request $request, array &$validated, ?Article $article = null): void
+    {
+        $imageUrl = $validated['image_url'] ?? null;
+        $removeImage = (bool) ($validated['remove_image'] ?? false);
+        unset($validated['image_url']);
+
+        if (($request->hasFile('image') && filled($imageUrl))
+            || ($removeImage && ($request->hasFile('image') || filled($imageUrl)))) {
+            throw ValidationException::withMessages([
+                'image_url' => 'Choisissez une seule action pour l’image : fichier, URL distante ou suppression.',
+            ]);
+        }
+
+        if ($removeImage) {
+            $validated['image'] = null;
+        } elseif ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('articles', 'public');
+            if (! is_string($imagePath)) {
+                throw new \RuntimeException('Le stockage de l’image de l’article a échoué.');
+            }
+            $validated['image'] = $imagePath;
+        } elseif (filled($imageUrl)) {
+            $validated['image'] = $imageUrl;
+        } elseif ($article) {
+            unset($validated['image']);
+        }
+    }
+
+    private function storedImagePath(string $image): string
+    {
+        $path = ltrim(str_replace('\\', '/', $image), '/');
+
+        return str_starts_with($path, 'storage/')
+            ? substr($path, strlen('storage/'))
+            : $path;
     }
 }

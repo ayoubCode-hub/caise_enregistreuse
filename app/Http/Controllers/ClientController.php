@@ -2,15 +2,34 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Client;
 use App\Models\AuditLog;
+use App\Models\Client;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ClientController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $clients = Client::latest()->paginate(10);
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'in:10,25,50,100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $perPage = (int) ($validated['per_page'] ?? 10);
+
+        $clients = Client::when($search !== '', function ($query) use ($search) {
+            $query->where(function ($query) use ($search) {
+                $query->where('nom', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('telephone', 'like', "%{$search}%")
+                    ->orWhere('numero_carte_fidelite', 'like', "%{$search}%");
+            });
+        })
+            ->orderByDesc('created_at')
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('clients.index', compact('clients'));
     }
 
@@ -44,6 +63,7 @@ class ClientController extends Controller
     public function show(Client $client)
     {
         $client->load('factures');
+
         return view('clients.show', compact('client'));
     }
 
@@ -56,10 +76,10 @@ class ClientController extends Controller
     {
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
-            'email' => 'nullable|email|max:255|unique:clients,email,' . $client->id,
+            'email' => 'nullable|email|max:255|unique:clients,email,'.$client->id,
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string',
-            'numero_carte_fidelite' => 'nullable|string|unique:clients,numero_carte_fidelite,' . $client->id,
+            'numero_carte_fidelite' => 'nullable|string|unique:clients,numero_carte_fidelite,'.$client->id,
             'notes' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
@@ -74,6 +94,10 @@ class ClientController extends Controller
 
     public function destroy(Client $client)
     {
+        if ($client->factures()->exists()) {
+            return back()->with('error', 'Ce client possède un historique de factures. Désactivez-le au lieu de le supprimer.');
+        }
+
         $oldValues = $client->toArray();
         $client->delete();
 
@@ -88,9 +112,22 @@ class ClientController extends Controller
             'points' => 'required|integer|min:1',
         ]);
 
-        $client->ajouterPoints($validated['points']);
+        $pointsTotal = DB::transaction(function () use ($client, $validated) {
+            $client = Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
+            $client->ajouterPoints($validated['points']);
 
-        AuditLog::log('ajouter_points', 'clients', $client->id, null, ['points' => $validated['points']], 'Ajout points fidélité');
+            AuditLog::log('ajouter_points', 'clients', $client->id, null, ['points' => $validated['points']], 'Ajout points fidélité');
+
+            return (int) $client->fresh()->points_fidelite;
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Points ajoutés avec succès.',
+                'points_fidelite' => $pointsTotal,
+            ]);
+        }
 
         return back()->with('success', 'Points ajoutés avec succès');
     }
@@ -101,13 +138,37 @@ class ClientController extends Controller
             'points' => 'required|integer|min:1',
         ]);
 
-        if ($client->points_fidelite < $validated['points']) {
+        $result = DB::transaction(function () use ($client, $validated) {
+            $client = Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
+
+            if ($client->points_fidelite < $validated['points']) {
+                return null;
+            }
+
+            $client->deduirePoints($validated['points']);
+            AuditLog::log('deduire_points', 'clients', $client->id, null, ['points' => $validated['points']], 'Déduction points fidélité');
+
+            return (int) $client->fresh()->points_fidelite;
+        });
+
+        if ($result === null) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Points insuffisants.',
+                ], 422);
+            }
+
             return back()->with('error', 'Points insuffisants');
         }
 
-        $client->deduirePoints($validated['points']);
-
-        AuditLog::log('deduire_points', 'clients', $client->id, null, ['points' => $validated['points']], 'Déduction points fidélité');
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Points déduits avec succès.',
+                'points_fidelite' => $result,
+            ]);
+        }
 
         return back()->with('success', 'Points déduits avec succès');
     }
@@ -118,20 +179,45 @@ class ClientController extends Controller
             'montant' => 'required|numeric|min:0.01',
         ]);
 
-        $client->ajouterCredit($validated['montant']);
-
-        AuditLog::log('ajouter_credit', 'clients', $client->id, null, ['montant' => $validated['montant']], 'Ajout crédit client');
+        DB::transaction(function () use ($client, $validated) {
+            $client = Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
+            $ancienCredit = $client->credit;
+            $client->ajouterCredit($validated['montant']);
+            AuditLog::log(
+                'ajouter_credit',
+                'clients',
+                $client->id,
+                ['credit' => $ancienCredit],
+                ['credit' => $client->fresh()->credit, 'montant_ajoute' => $validated['montant']],
+                'Ajout crédit client'
+            );
+        });
 
         return back()->with('success', 'Crédit ajouté avec succès');
     }
 
     public function search(Request $request)
     {
-        $query = $request->get('q');
-        $clients = Client::where('nom', 'like', "%{$query}%")
-            ->orWhere('telephone', 'like', "%{$query}%")
-            ->orWhere('numero_carte_fidelite', 'like', "%{$query}%")
-            ->get();
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'min:2', 'max:100'],
+        ]);
+
+        $query = $validated['q'];
+        if (trim($query) === '') {
+            return response()->json([]);
+        }
+
+        $clients = Client::query()
+            ->where('is_active', true)
+            ->where(function ($clientQuery) use ($query) {
+                $clientQuery->where('nom', 'like', "%{$query}%")
+                    ->orWhere('email', 'like', "%{$query}%")
+                    ->orWhere('telephone', 'like', "%{$query}%")
+                    ->orWhere('numero_carte_fidelite', 'like', "%{$query}%");
+            })
+            ->orderBy('nom')
+            ->limit(10)
+            ->get(['id', 'nom', 'email', 'telephone', 'points_fidelite', 'credit']);
 
         return response()->json($clients);
     }

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Ajouter un Fournisseur')
+@section('title', __('Add supplier'))
 
-@section('page-title', 'Ajouter un Fournisseur')
-@section('page-description', 'Créer un nouveau fournisseur dans votre base')
+@section('page-title', __('Add supplier'))
+@section('page-description', __('Add a new supplier to your records'))
 
 @section('content')
 <div class="max-w-2xl mx-auto">

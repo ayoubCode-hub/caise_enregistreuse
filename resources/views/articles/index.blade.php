@@ -1,23 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'Gestion des Articles')
+@section('title', __('Product management'))
 
-@section('page-title', 'Gestion des Articles')
-@section('page-description', 'Gérez votre catalogue de produits')
+@section('page-title', __('Product management'))
+@section('page-description', __('Manage your product catalog'))
 
 @section('content')
 <div class="bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-                <input type="text" id="search" placeholder="Rechercher des articles..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-64">
-                <select id="category-filter" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-auto">
-                    <option value="">Toutes les catégories</option>
-                    <option value="alimentation">Alimentation</option>
-                    <option value="boissons">Boissons</option>
-                    <option value="snacks">Snacks</option>
+            <form method="GET" action="{{ route('articles.index') }}" class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <label for="article-search" class="sr-only">Rechercher par nom, catégorie, description ou code-barres</label>
+                <input id="article-search" type="search" name="q" value="{{ request('q') }}" placeholder="Nom, catégorie, description, code-barres..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-72">
+                <label for="article-per-page" class="sr-only">Articles par page</label>
+                <select id="article-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                    @foreach([10, 25, 50, 100] as $pageSize)
+                        <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                    @endforeach
                 </select>
-            </div>
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+            </form>
             <a href="{{ route('articles.create') }}" class="flex items-center space-x-2 self-start rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700 sm:self-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
@@ -45,8 +47,8 @@
                     <tr class="hover:bg-gray-50">
                         <td class="px-6 py-4 whitespace-nowrap">
                             <div class="flex items-center">
-                                @if($article->image)
-                                    <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->nom }}" class="w-10 h-10 rounded-lg object-cover mr-3">
+                                @if($article->image_url)
+                                    <img src="{{ $article->image_url }}" alt="{{ $article->nom }}" referrerpolicy="no-referrer" class="w-10 h-10 rounded-lg object-cover mr-3">
                                 @else
                                     <div class="w-10 h-10 bg-gray-200 rounded-lg flex items-center justify-center mr-3">
                                         <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -66,7 +68,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ number_format($article->prix, 2) }} €
+                            {{ number_format($article->prix, 2) }} DH
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $article->quantite_stock > $article->stock_minimum ? 'bg-green-100 text-green-800' : ($article->quantite_stock > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
@@ -110,7 +112,10 @@
         </table>
     </div>
 
-    <div class="border-t border-gray-200 px-6 py-3">{{ $articles->links() }}</div>
+    <div class="flex flex-col gap-3 border-t border-gray-200 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-600">{{ $articles->total() }} article(s) — {{ $articles->firstItem() ?? 0 }} à {{ $articles->lastItem() ?? 0 }}</p>
+        {{ $articles->links() }}
+    </div>
 
     @if($articles->total() === 0)
         <div class="p-12 text-center">

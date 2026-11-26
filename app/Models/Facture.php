@@ -29,6 +29,7 @@ class Facture extends Model
         'mise_en_attente_at',
         'motif_annulation',
         'annule_par',
+        'loyalty_points_awarded_at',
         'notes',
     ];
 
@@ -44,6 +45,7 @@ class Facture extends Model
         'monnaie_rendue' => 'decimal:2',
         'est_mise_en_attente' => 'boolean',
         'mise_en_attente_at' => 'datetime',
+        'loyalty_points_awarded_at' => 'datetime',
     ];
 
     public function ligneFactures()
@@ -78,6 +80,16 @@ class Facture extends Model
 
     public function appliquerRemise($montant, $type = 'montant')
     {
+        if (! is_numeric($montant) || $montant < 0 || ! in_array($type, ['montant', 'pourcentage'], true)) {
+            throw new \InvalidArgumentException('La remise est invalide.');
+        }
+
+        $sousTotalNet = (float) $this->ligneFactures()->sum('prix_net');
+        if (($type === 'pourcentage' && $montant > 100)
+            || ($type === 'montant' && $montant > $sousTotalNet)) {
+            throw new \InvalidArgumentException('La remise ne peut pas dépasser le montant de la facture.');
+        }
+
         $this->update([
             'remise' => $montant,
             'type_remise' => $type,
@@ -87,19 +99,21 @@ class Facture extends Model
 
     public function recalculerMontants()
     {
-        $montantTotal = $this->ligneFactures()->sum('prix_total');
+        $montantTotal = (float) $this->ligneFactures()->sum('prix_total');
+        $sousTotalNet = (float) $this->ligneFactures()->sum('prix_net');
 
-        // Apply discount
         if ($this->type_remise === 'pourcentage') {
-            $montantRemise = $montantTotal * ($this->remise / 100);
+            $montantRemise = $sousTotalNet * ($this->remise / 100);
         } else {
             $montantRemise = $this->remise;
         }
 
-        $montantNet = $montantTotal - $montantRemise;
+        $montantNet = max(0, $sousTotalNet - $montantRemise);
 
-        // Calculate TVA
-        $montantTva = $this->ligneFactures()->sum('prix_tva');
+        $montantTva = (float) $this->ligneFactures()->sum('prix_tva');
+        if ($sousTotalNet > 0 && $montantRemise > 0) {
+            $montantTva *= $montantNet / $sousTotalNet;
+        }
 
         $this->update([
             'montant_total' => $montantTotal,
@@ -127,15 +141,21 @@ class Facture extends Model
 
     public function annuler($motif, $userId)
     {
+        if ($this->statut !== 'en_attente') {
+            throw new \LogicException('Seule une facture en attente peut être annulée.');
+        }
+
         $this->update([
             'statut' => 'annulee',
             'motif_annulation' => $motif,
             'annule_par' => $userId,
         ]);
 
-        // Restore stock
-        foreach ($this->ligneFactures as $ligne) {
-            $ligne->article->incrementerStock($ligne->quantite);
+        if (! $this->est_mise_en_attente) {
+            foreach ($this->ligneFactures as $ligne) {
+                $article = Article::whereKey($ligne->article_id)->lockForUpdate()->first();
+                $article?->incrementerStock($ligne->quantite);
+            }
         }
     }
 
@@ -154,5 +174,90 @@ class Facture extends Model
         ]);
 
         return $monnaieARendre;
+    }
+
+    public function enregistrerPaiement(float $montant, string $mode): void
+    {
+        if ($montant <= 0 || ! in_array($mode, ['especes', 'carte', 'cheque'], true)) {
+            throw new \InvalidArgumentException('Le paiement est invalide.');
+        }
+
+        $champMontant = match ($mode) {
+            'especes' => 'montant_especes',
+            'carte' => 'montant_carte',
+            'cheque' => 'montant_cheque',
+        };
+        $totalPaye = (float) $this->montant_paye + $montant;
+        $this->update([
+            $champMontant => (float) $this->{$champMontant} + $montant,
+            'montant_paye' => $totalPaye,
+            'statut' => $totalPaye >= (float) $this->montant_net ? 'payee' : 'en_attente',
+        ]);
+    }
+
+    public function calculerRemboursementPourLigne(LigneFacture $ligne): array
+    {
+        if ($ligne->facture_id !== $this->id) {
+            throw new \InvalidArgumentException('La ligne ne correspond pas à cette facture.');
+        }
+
+        $sousTotalNet = (float) $this->ligneFactures()->sum('prix_net');
+        if ($sousTotalNet <= 0) {
+            throw new \LogicException('Le montant de remboursement ne peut pas être calculé.');
+        }
+
+        $montantLigne = round((float) $ligne->prix_net * ((float) $this->montant_net / $sousTotalNet), 2);
+        $montantsPayes = [
+            'especes' => max(0, (float) $this->montant_especes - (float) $this->monnaie_rendue),
+            'carte' => (float) $this->montant_carte,
+            'cheque' => (float) $this->montant_cheque,
+        ];
+        $totalPaye = array_sum($montantsPayes);
+
+        if ($totalPaye <= 0) {
+            throw new \LogicException('Aucun paiement initial ne permet de déterminer le mode de remboursement.');
+        }
+
+        $montantRembourse = min($montantLigne, $totalPaye);
+        $modesPayes = array_filter($montantsPayes, fn (float $montant): bool => $montant > 0);
+        $dernierMode = array_key_last($modesPayes);
+        $resteARembourser = $montantRembourse;
+        $remboursements = [
+            'montant_rembourse' => $montantRembourse,
+            'remboursement_especes' => 0,
+            'remboursement_carte' => 0,
+            'remboursement_cheque' => 0,
+        ];
+
+        foreach ($modesPayes as $mode => $montantMode) {
+            $montantModeRembourse = $mode === $dernierMode
+                ? $resteARembourser
+                : min($resteARembourser, round($montantRembourse * ($montantMode / $totalPaye), 2));
+            $remboursements['remboursement_'.$mode] = $montantModeRembourse;
+            $resteARembourser = round($resteARembourser - $montantModeRembourse, 2);
+        }
+
+        return $remboursements;
+    }
+
+    public function attribuerPointsFidelite(): int
+    {
+        if ($this->statut !== 'payee'
+            || (float) $this->montant_paye < (float) $this->montant_net
+            || ! $this->client_id
+            || $this->loyalty_points_awarded_at) {
+            return 0;
+        }
+
+        $client = Client::whereKey($this->client_id)->lockForUpdate()->first();
+
+        if (! $client) {
+            return 0;
+        }
+
+        $points = $client->ajouterPointsPourAchat((float) $this->montant_net);
+        $this->forceFill(['loyalty_points_awarded_at' => now()])->save();
+
+        return $points;
     }
 }

@@ -7,12 +7,34 @@ use App\Models\CommandeArticle;
 use App\Models\Article;
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CommandeController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $commandes = Commande::with('fournisseur', 'user')->latest()->paginate(10);
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'in:10,25,50,100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $perPage = (int) ($validated['per_page'] ?? 10);
+
+        $commandes = Commande::with('fournisseur', 'user')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('numero_commande', 'like', "%{$search}%")
+                        ->orWhere('statut', 'like', "%{$search}%")
+                        ->orWhereHas('fournisseur', function ($fournisseurQuery) use ($search) {
+                            $fournisseurQuery->where('nom', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->latest()
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('commandes.index', compact('commandes'));
     }
 
@@ -29,26 +51,21 @@ class CommandeController extends Controller
             'fournisseur_id' => 'required|exists:fournisseurs,id',
             'date_commande' => 'nullable|date',
             'date_reception_prevue' => 'nullable|date',
-            'montant_total' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
             'articles' => 'required|array|min:1',
-            'articles.*.article_id' => 'required|exists:articles,id',
+            'articles.*.article_id' => 'required|distinct|exists:articles,id',
             'articles.*.quantite' => 'required|integer|min:1',
+            'articles.*.prix_unitaire' => 'nullable|numeric|min:0',
         ]);
 
-        try {
-            \DB::beginTransaction();
-
-            $numeroCommande = 'CMD-' . date('Ymd-His');
+        $commande = DB::transaction(function () use ($validated) {
+            $numeroCommande = 'CMD-'.now()->format('Ymd-His').'-'.Str::upper(Str::random(6));
 
             $montantTotal = 0;
             foreach ($validated['articles'] as $articleData) {
-                $article = Article::findOrFail($articleData['article_id']);
-                $montantTotal += $article->prix * $articleData['quantite'];
-            }
-
-            if (isset($validated['montant_total']) && $validated['montant_total'] > 0) {
-                $montantTotal = (float) $validated['montant_total'];
+                $article = Article::whereKey($articleData['article_id'])->lockForUpdate()->firstOrFail();
+                $prixUnitaire = $articleData['prix_unitaire'] ?? $article->prix_achat ?? 0;
+                $montantTotal += $prixUnitaire * $articleData['quantite'];
             }
 
             $commande = Commande::create([
@@ -65,27 +82,24 @@ class CommandeController extends Controller
             foreach ($validated['articles'] as $articleData) {
                 $article = Article::findOrFail($articleData['article_id']);
                 $quantite = (int) $articleData['quantite'];
-                $prixTotal = $article->prix * $quantite;
+                $prixUnitaire = $articleData['prix_unitaire'] ?? $article->prix_achat ?? 0;
+                $prixTotal = $prixUnitaire * $quantite;
 
                 $commande->commandeArticles()->create([
                     'article_id' => $article->id,
                     'quantite_commandee' => $quantite,
                     'quantite_recue' => 0,
-                    'prix_unitaire' => $article->prix,
+                    'prix_unitaire' => $prixUnitaire,
                     'prix_total' => $prixTotal,
                 ]);
             }
 
             AuditLog::log('create', 'commandes', $commande->id, null, $commande->toArray(), 'Création commande');
 
-            \DB::commit();
+            return $commande;
+        });
 
-            return redirect()->route('commandes.show', $commande)->with('success', 'Commande créée avec succès');
-
-        } catch (\Exception $e) {
-            \DB::rollBack();
-            return back()->with('error', 'Erreur lors de la création de la commande: ' . $e->getMessage());
-        }
+        return redirect()->route('commandes.show', $commande)->with('success', 'Commande créée avec succès');
     }
 
     public function show(Commande $commande)
@@ -117,12 +131,14 @@ class CommandeController extends Controller
             'date_reception_prevue' => 'nullable|date',
             'notes' => 'nullable|string',
             'articles' => 'required|array|min:1',
-            'articles.*.article_id' => 'required|exists:articles,id',
+            'articles.*.article_id' => 'required|distinct|exists:articles,id',
             'articles.*.quantite' => 'required|integer|min:1',
+            'articles.*.prix_unitaire' => 'nullable|numeric|min:0',
         ]);
 
-        try {
-            \DB::beginTransaction();
+        DB::transaction(function () use ($validated, $commande) {
+            $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
+            abort_if($commande->statut !== 'en_attente', 409, 'Cette commande ne peut plus être modifiée.');
 
             $commande->update([
                 'fournisseur_id' => $validated['fournisseur_id'],
@@ -134,16 +150,17 @@ class CommandeController extends Controller
 
             $montantTotal = 0;
             foreach ($validated['articles'] as $articleData) {
-                $article = Article::findOrFail($articleData['article_id']);
+                $article = Article::whereKey($articleData['article_id'])->lockForUpdate()->firstOrFail();
                 $quantite = (int) $articleData['quantite'];
-                $prixTotal = $article->prix * $quantite;
+                $prixUnitaire = $articleData['prix_unitaire'] ?? $article->prix_achat ?? 0;
+                $prixTotal = $prixUnitaire * $quantite;
                 $montantTotal += $prixTotal;
 
                 $commande->commandeArticles()->create([
                     'article_id' => $article->id,
                     'quantite_commandee' => $quantite,
                     'quantite_recue' => 0,
-                    'prix_unitaire' => $article->prix,
+                    'prix_unitaire' => $prixUnitaire,
                     'prix_total' => $prixTotal,
                 ]);
             }
@@ -152,74 +169,62 @@ class CommandeController extends Controller
 
             $oldValues = $commande->getOriginal();
             AuditLog::log('update', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Modification commande');
+        });
 
-            \DB::commit();
-            return redirect()->route('commandes.show', $commande)->with('success', 'Commande mise à jour avec succès');
-        } catch (\Exception $e) {
-            \DB::rollBack();
-            return back()->with('error', 'Erreur lors de la modification de la commande: ' . $e->getMessage());
-        }
+        return redirect()->route('commandes.show', $commande)->with('success', 'Commande mise à jour avec succès');
     }
 
     public function confirmer(Commande $commande)
     {
-        if ($commande->statut !== 'en_attente') {
-            return back()->with('error', 'Impossible de confirmer une commande qui n\'est pas en attente');
-        }
-
-        $commande->confirmer();
-
-        AuditLog::log('confirmer', 'commandes', $commande->id, null, $commande->toArray(), 'Confirmation commande');
+        DB::transaction(function () use ($commande) {
+            $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
+            abort_if($commande->statut !== 'en_attente', 409, 'Seule une commande en attente peut être confirmée.');
+            $oldValues = $commande->toArray();
+            $commande->confirmer();
+            AuditLog::log('confirmer', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Confirmation commande');
+        });
 
         return back()->with('success', 'Commande confirmée avec succès');
     }
 
     public function recevoir(Commande $commande)
     {
-        if ($commande->statut !== 'confirmee') {
-            return back()->with('error', 'Impossible de recevoir une commande qui n\'est pas confirmée');
-        }
-
-        try {
-            \DB::beginTransaction();
-
+        DB::transaction(function () use ($commande) {
+            $commande = Commande::with('commandeArticles')
+                ->whereKey($commande->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+            abort_if($commande->statut !== 'confirmee', 409, 'Seule une commande confirmée peut être reçue.');
+            $oldValues = $commande->toArray();
             $commande->recevoir();
+            AuditLog::log('recevoir', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Réception commande');
+        });
 
-            AuditLog::log('recevoir', 'commandes', $commande->id, null, $commande->toArray(), 'Réception commande');
-
-            \DB::commit();
-
-            return back()->with('success', 'Commande reçue avec succès');
-
-        } catch (\Exception $e) {
-            \DB::rollBack();
-            return back()->with('error', 'Erreur lors de la réception de la commande: ' . $e->getMessage());
-        }
+        return back()->with('success', 'Commande reçue avec succès');
     }
 
     public function annuler(Commande $commande)
     {
-        if ($commande->statut === 'recue') {
-            return back()->with('error', 'Impossible d\'annuler une commande déjà reçue');
-        }
-
-        $commande->annuler();
-
-        AuditLog::log('annuler', 'commandes', $commande->id, null, $commande->toArray(), 'Annulation commande');
+        DB::transaction(function () use ($commande) {
+            $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
+            abort_if(in_array($commande->statut, ['recue', 'annulee'], true), 409, 'Cette commande ne peut plus être annulée.');
+            $oldValues = $commande->toArray();
+            $commande->annuler();
+            AuditLog::log('annuler', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Annulation commande');
+        });
 
         return back()->with('success', 'Commande annulée avec succès');
     }
 
     public function destroy(Commande $commande)
     {
-        if ($commande->statut !== 'en_attente') {
-            return back()->with('error', 'Impossible de supprimer une commande qui n\'est pas en attente');
-        }
-
-        $oldValues = $commande->toArray();
-        $commande->delete();
-
-        AuditLog::log('delete', 'commandes', $commande->id, $oldValues, null, 'Suppression commande');
+        DB::transaction(function () use ($commande) {
+            $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
+            abort_if($commande->statut !== 'en_attente', 409, 'Seule une commande en attente peut être supprimée.');
+            $oldValues = $commande->toArray();
+            $commande->delete();
+            AuditLog::log('delete', 'commandes', $commande->id, $oldValues, null, 'Suppression commande');
+        });
 
         return redirect()->route('commandes.index')->with('success', 'Commande supprimée avec succès');
     }

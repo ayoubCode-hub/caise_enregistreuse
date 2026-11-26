@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Clients Fidèles')
+@section('title', __('Loyal customers'))
 
 @section('content')
 <div class="max-w-7xl mx-auto">
@@ -22,8 +22,8 @@
                     <tbody class="bg-white divide-y divide-gray-200">
                         @foreach($clients as $client)
                             <tr class="hover:bg-gray-50">
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $client->nom ?? 'Client anonyme' }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($client->total_achats, 2) }} €</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $client->client_nom ?? 'Client anonyme' }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($client->total_achats, 2) }} DH</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $client->nombre_factures }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $client->dernier_achat ? \Carbon\Carbon::parse($client->dernier_achat)->format('d/m/Y') : '-' }}</td>
                             </tr>
@@ -31,6 +31,8 @@
                     </tbody>
                 </table>
             </div>
+
+            @include('rapports.partials.pagination', ['items' => $clients])
 
             <div class="mt-6">
                 <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">

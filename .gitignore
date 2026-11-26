@@ -19,6 +19,11 @@
 /storage/*.key
 /storage/pail
 /vendor
+!/database/database.sqlite
+electron-app/runtime/php/*
+!electron-app/runtime/php/README.txt
+license-keys/
+*.license.json
 Homestead.json
 Homestead.yaml
 Thumbs.db

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Détails du Fournisseur')
+@section('title', __('Supplier details'))
 
-@section('page-title', 'Détails du Fournisseur')
-@section('page-description', 'Informations complètes sur le fournisseur')
+@section('page-title', __('Supplier details'))
+@section('page-description', __('Complete supplier information'))
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -94,8 +94,8 @@
                         @foreach($fournisseur->articles as $article)
                             <div class="bg-gray-50 p-4 rounded-lg">
                                 <div class="flex items-center space-x-3">
-                                    @if($article->image)
-                                        <img src="{{ asset('storage/' . $article->image) }}" alt="{{ $article->nom }}" class="w-12 h-12 rounded-lg object-cover">
+                                    @if($article->image_url)
+                                        <img src="{{ $article->image_url }}" alt="{{ $article->nom }}" referrerpolicy="no-referrer" class="w-12 h-12 rounded-lg object-cover">
                                     @else
                                         <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
                                             <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,7 +105,7 @@
                                     @endif
                                     <div>
                                         <p class="font-medium text-gray-800">{{ $article->nom }}</p>
-                                        <p class="text-sm text-gray-500">{{ number_format($article->prix, 2) }} €</p>
+                                        <p class="text-sm text-gray-500">{{ number_format($article->prix, 2) }} DH</p>
                                     </div>
                                 </div>
                             </div>
@@ -128,7 +128,7 @@
                                     <p class="text-sm text-gray-500">{{ $commande->created_at->format('d/m/Y') }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <p class="font-bold text-blue-600">{{ number_format($commande->montant_total, 2) }} €</p>
+                                    <p class="font-bold text-blue-600">{{ number_format($commande->montant_total, 2) }} DH</p>
                                     <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $commande->statut === 'recue' ? 'bg-green-100 text-green-800' : ($commande->statut === 'confirmee' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800') }}">
                                         {{ $commande->statut }}
                                     </span>

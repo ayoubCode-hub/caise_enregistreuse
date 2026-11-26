@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Client extends Model
 {
+    public const MONTANT_PAR_POINT_FIDELITE = 100;
+
     protected $fillable = [
         'nom',
         'email',
@@ -34,6 +36,17 @@ class Client extends Model
     public function ajouterPoints($points)
     {
         $this->increment('points_fidelite', $points);
+    }
+
+    public function ajouterPointsPourAchat(float $montant): int
+    {
+        $points = max(0, (int) floor($montant / self::MONTANT_PAR_POINT_FIDELITE));
+
+        if ($points > 0) {
+            $this->ajouterPoints($points);
+        }
+
+        return $points;
     }
 
     public function deduirePoints($points)

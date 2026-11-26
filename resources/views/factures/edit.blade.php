@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Modifier la Facture')
+@section('title', __('Edit invoice'))
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -53,12 +53,20 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                     <div>
-                        <label for="montant_paye" class="block text-sm font-medium text-gray-700 mb-1">Montant Payé (€)</label>
-                        <input type="number" step="0.01" min="0" max="{{ $facture->montant_total }}" id="montant_paye" name="montant_paye" value="{{ old('montant_paye', $facture->montant_paye) }}" required
+                        <label for="montant_paye" class="block text-sm font-medium text-gray-700 mb-1">Montant Payé ( DH)</label>
+                        <input type="number" step="0.01" min="0" max="{{ max((float) $facture->montant_paye, (float) $facture->montant_net) }}" id="montant_paye" name="montant_paye" value="{{ old('montant_paye', $facture->montant_paye) }}" required
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('montant_paye') border-red-500 @enderror">
                         @error('montant_paye')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
+                    </div>
+                    <div>
+                        <label for="mode_paiement" class="block text-sm font-medium text-gray-700 mb-1">Mode du nouveau paiement</label>
+                        <select id="mode_paiement" name="mode_paiement" class="w-full rounded-lg border border-gray-300 px-4 py-2">
+                            <option value="especes">Espèces</option>
+                            <option value="carte">Carte</option>
+                            <option value="cheque">Chèque</option>
+                        </select>
                     </div>
                     <div>
                         <label for="statut" class="block text-sm font-medium text-gray-700 mb-1">Statut</label>
@@ -66,7 +74,6 @@
                             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent @error('statut') border-red-500 @enderror">
                             <option value="en_attente" {{ $facture->statut === 'en_attente' ? 'selected' : '' }}>En attente</option>
                             <option value="payee" {{ $facture->statut === 'payee' ? 'selected' : '' }}>Payée</option>
-                            <option value="annulee" {{ $facture->statut === 'annulee' ? 'selected' : '' }}>Annulée</option>
                         </select>
                         @error('statut')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -75,10 +82,11 @@
                 </div>
 
                 <div class="bg-gray-50 rounded-lg p-4 mb-6">
+                    <p class="mb-2 text-sm text-gray-600">L’annulation complète se fait depuis le bouton dédié pour garantir la remise en stock.</p>
                     <h3 class="text-lg font-semibold text-gray-800 mb-2">Résumé de la Facture</h3>
                     <div class="grid grid-cols-2 gap-4">
-                        <p><span class="text-gray-600">Total:</span> <span class="font-bold text-blue-600">{{ number_format($facture->montant_total, 2) }} €</span></p>
-                        <p><span class="text-gray-600">Reste à payer:</span> <span class="font-bold text-red-600">{{ number_format($facture->montant_restant, 2) }} €</span></p>
+                        <p><span class="text-gray-600">Total:</span> <span class="font-bold text-blue-600">{{ number_format($facture->montant_total, 2) }} DH</span></p>
+                        <p><span class="text-gray-600">Reste à payer:</span> <span class="font-bold text-red-600">{{ number_format($facture->montant_restant, 2) }} DH</span></p>
                     </div>
                 </div>
 

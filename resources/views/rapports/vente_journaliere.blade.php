@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Rapport Vente Journalière')
+@section('title', __('Daily sales report'))
 
 @section('content')
 <div class="max-w-7xl mx-auto">
@@ -12,7 +12,7 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                 <div class="bg-blue-50 rounded-lg p-4">
                     <h3 class="text-sm font-medium text-gray-600 mb-1">Total Ventes</h3>
-                    <p class="text-2xl font-bold text-blue-600">{{ number_format($totalVentes, 2) }} €</p>
+                    <p class="text-2xl font-bold text-blue-600">{{ number_format($totalVentes, 2) }} DH</p>
                 </div>
                 <div class="bg-green-50 rounded-lg p-4">
                     <h3 class="text-sm font-medium text-gray-600 mb-1">Total Articles</h3>
@@ -20,7 +20,7 @@
                 </div>
                 <div class="bg-purple-50 rounded-lg p-4">
                     <h3 class="text-sm font-medium text-gray-600 mb-1">Nombre de Factures</h3>
-                    <p class="text-2xl font-bold text-purple-600">{{ $factures->count() }}</p>
+                    <p class="text-2xl font-bold text-purple-600">{{ $totalFactures }}</p>
                 </div>
             </div>
 
@@ -40,14 +40,16 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ $facture->numero_facture }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $facture->client_nom ?? 'Client anonyme' }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($facture->montant_total, 2) }} €</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $facture->ligneFactures->sum('quantite') }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($facture->montant_net, 2) }} DH</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $facture->ligneFactures->where('est_retourne', false)->sum('quantite') }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $facture->created_at->format('H:i') }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
+
+            @include('rapports.partials.pagination', ['items' => $factures])
 
             <div class="mt-6">
                 <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">

@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Session de caisse')
-@section('page-title', 'Détails de la session de caisse')
-@section('page-description', 'Suivi du fond initial, des ventes et de l’écart de caisse')
+@section('title', __('Register session'))
+@section('page-title', __('Register session details'))
+@section('page-description', __('Track the opening float, sales, and cash difference'))
 
 @section('content')
 <div class="space-y-6">
@@ -64,13 +64,13 @@
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
             <p class="text-sm text-gray-500">Fond initial</p>
-            <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($session->fond_initial, 2) }} €</p>
+            <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($session->fond_initial, 2) }} DH</p>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
             <p class="text-sm text-gray-500">Écart</p>
             <p class="mt-2 text-xl font-bold {{ $session->ecart !== null && $session->ecart != 0 ? 'text-red-600' : 'text-green-600' }}">
-                {{ $session->ecart !== null ? number_format($session->ecart, 2) . ' €' : '-' }}
+                {{ $session->ecart !== null ? number_format($session->ecart, 2) . ' DH' : '-' }}
             </p>
         </div>
     </div>
@@ -81,23 +81,23 @@
             <div class="space-y-3">
                 <div class="flex justify-between text-gray-600">
                     <span>Total ventes</span>
-                    <span class="font-medium">{{ number_format($session->total_ventes, 2) }} €</span>
+                    <span class="font-medium">{{ number_format($session->total_ventes, 2) }} DH</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>Espèces</span>
-                    <span class="font-medium">{{ number_format($session->total_especes, 2) }} €</span>
+                    <span class="font-medium">{{ number_format($session->total_especes, 2) }} DH</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>Carte</span>
-                    <span class="font-medium">{{ number_format($session->total_carte, 2) }} €</span>
+                    <span class="font-medium">{{ number_format($session->total_carte, 2) }} DH</span>
                 </div>
                 <div class="flex justify-between text-gray-600">
                     <span>Chèque</span>
-                    <span class="font-medium">{{ number_format($session->total_cheque, 2) }} €</span>
+                    <span class="font-medium">{{ number_format($session->total_cheque, 2) }} DH</span>
                 </div>
                 <div class="border-t pt-3 flex justify-between text-gray-900 font-bold">
                     <span>Fond final</span>
-                    <span>{{ number_format((float) ($session->fond_initial + $session->total_ventes), 2) }} €</span>
+                    <span>{{ number_format((float) ($session->fond_initial + $session->total_ventes), 2) }} DH</span>
                 </div>
             </div>
         </div>
@@ -132,7 +132,7 @@
                             <tr>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $facture->numero_facture }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $facture->client?->nom ?? $facture->client_nom ?? 'Client non renseigné' }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($facture->montant_net, 2) }} €</td>
+                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($facture->montant_net, 2) }} DH</td>
                                 <td class="px-4 py-3 text-sm">
                                     <span class="inline-flex px-2 py-1 rounded-full text-xs font-semibold {{ $facture->statut === 'payee' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800' }}">
                                         {{ $facture->statut }}

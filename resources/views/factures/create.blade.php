@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Créer une Facture')
+@section('title', __('Create invoice'))
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -13,6 +13,15 @@
                 @csrf
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div>
+                        <label for="client_id" class="block text-sm font-medium text-gray-700 mb-1">Client enregistré</label>
+                        <select id="client_id" name="client_id" class="w-full px-4 py-2 border border-gray-300 rounded-lg">
+                            <option value="">Aucun client lié</option>
+                            @foreach($clients as $client)
+                                <option value="{{ $client->id }}" {{ old('client_id') == $client->id ? 'selected' : '' }}>{{ $client->nom }}{{ $client->email ? ' — '.$client->email : '' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div>
                         <label for="client_nom" class="block text-sm font-medium text-gray-700 mb-1">Nom du Client</label>
                         <input type="text" id="client_nom" name="client_nom" value="{{ old('client_nom') }}"
@@ -59,7 +68,7 @@
                                 <option value="">Sélectionner un article</option>
                                 @foreach($articles as $article)
                                     <option value="{{ $article->id }}" data-prix="{{ $article->prix }}" data-stock="{{ $article->quantite_stock }}">
-                                        {{ $article->nom }} - {{ number_format($article->prix, 2) }} € (Stock: {{ $article->quantite_stock }})
+                                        {{ $article->nom }} - {{ number_format($article->prix, 2) }} DH (Stock: {{ $article->quantite_stock }})
                                     </option>
                                 @endforeach
                             </select>
@@ -81,7 +90,7 @@
 
                 <div class="mt-6">
                     <div class="bg-gray-50 rounded-lg p-4 max-w-md ml-auto">
-                        <h4 class="text-lg font-semibold text-gray-800">Total: <span id="grand-total">0.00</span> €</h4>
+                        <h4 class="text-lg font-semibold text-gray-800">Total: <span id="grand-total">0.00</span> DH</h4>
                     </div>
                 </div>
 
@@ -152,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     <option value="">Sélectionner un article</option>
                     @foreach($articles as $article)
                         <option value="{{ $article->id }}" data-prix="{{ $article->prix }}" data-stock="{{ $article->quantite_stock }}">
-                            {{ $article->nom }} - {{ number_format($article->prix, 2) }} € (Stock: {{ $article->quantite_stock }})
+                            {{ $article->nom }} - {{ number_format($article->prix, 2) }} DH (Stock: {{ $article->quantite_stock }})
                         </option>
                     @endforeach
                 </select>

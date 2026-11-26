@@ -67,7 +67,7 @@ class CaisseSession extends Model
     {
         $totalEntrees = $this->mouvements()->where('type_mouvement', 'entree')->sum('montant');
         $totalSorties = $this->mouvements()->where('type_mouvement', 'sortie')->sum('montant');
-        
+
         // Ecart = Argent réel - (Fond initial + Ventes en espèces + Entrées manuelles - Sorties manuelles)
         $expectedCash = $this->fond_initial + $this->total_especes + $totalEntrees - $totalSorties;
         $ecart = $fondFinal - $expectedCash;
@@ -82,11 +82,21 @@ class CaisseSession extends Model
 
     public function calculerTotals()
     {
+        $factures = $this->factures()
+            ->where('statut', 'payee')
+            ->get();
+        $remboursements = LigneFacture::where('remboursement_caisse_session_id', $this->id)
+            ->selectRaw('COALESCE(SUM(montant_rembourse), 0) as montant_total')
+            ->selectRaw('COALESCE(SUM(remboursement_especes), 0) as montant_especes')
+            ->selectRaw('COALESCE(SUM(remboursement_carte), 0) as montant_carte')
+            ->selectRaw('COALESCE(SUM(remboursement_cheque), 0) as montant_cheque')
+            ->first();
+
         $this->update([
-            'total_ventes' => $this->factures()->where('statut', 'payee')->sum('montant_net'),
-            'total_especes' => $this->factures()->where('statut', 'payee')->sum('montant_especes'),
-            'total_carte' => $this->factures()->where('statut', 'payee')->sum('montant_carte'),
-            'total_cheque' => $this->factures()->where('statut', 'payee')->sum('montant_cheque'),
+            'total_ventes' => $factures->sum('montant_net') - (float) $remboursements->montant_total,
+            'total_especes' => $factures->sum('montant_especes') - (float) $remboursements->montant_especes,
+            'total_carte' => $factures->sum('montant_carte') - (float) $remboursements->montant_carte,
+            'total_cheque' => $factures->sum('montant_cheque') - (float) $remboursements->montant_cheque,
         ]);
     }
 }

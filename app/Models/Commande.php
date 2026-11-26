@@ -56,6 +56,10 @@ class Commande extends Model
 
     public function recevoir()
     {
+        foreach ($this->commandeArticles as $ligne) {
+            $ligne->recevoir();
+        }
+
         $this->update([
             'statut' => 'recue',
             'date_reception' => now(),

@@ -8,9 +8,28 @@ use Illuminate\Http\Request;
 
 class FournisseurController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $fournisseurs = Fournisseur::withCount('articles')->latest()->paginate(10);
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'per_page' => ['nullable', 'in:10,25,50,100'],
+        ]);
+        $search = trim($validated['q'] ?? '');
+        $perPage = (int) ($validated['per_page'] ?? 10);
+
+        $fournisseurs = Fournisseur::withCount('articles')
+            ->when($search !== '', function ($query) use ($search) {
+                $query->where(function ($query) use ($search) {
+                    $query->where('nom', 'like', "%{$search}%")
+                        ->orWhere('contact', 'like', "%{$search}%")
+                        ->orWhere('telephone', 'like', "%{$search}%")
+                        ->orWhere('email', 'like', "%{$search}%");
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate($perPage)
+            ->withQueryString();
+
         return view('fournisseurs.index', compact('fournisseurs'));
     }
 
@@ -70,6 +89,10 @@ class FournisseurController extends Controller
 
     public function destroy(Fournisseur $fournisseur)
     {
+        if ($fournisseur->articles()->exists() || $fournisseur->commandes()->exists()) {
+            return back()->with('error', 'Ce fournisseur possède un historique. Désactivez-le au lieu de le supprimer.');
+        }
+
         $oldValues = $fournisseur->toArray();
         $fournisseur->delete();
 
@@ -80,10 +103,23 @@ class FournisseurController extends Controller
 
     public function search(Request $request)
     {
-        $query = $request->get('q');
-        $fournisseurs = Fournisseur::where('nom', 'like', "%{$query}%")
-            ->orWhere('contact', 'like', "%{$query}%")
-            ->orWhere('telephone', 'like', "%{$query}%")
+        $validated = $request->validate([
+            'q' => ['required', 'string', 'min:1', 'max:100'],
+        ]);
+        $search = trim($validated['q']);
+        if ($search === '') {
+            return response()->json([]);
+        }
+
+        $fournisseurs = Fournisseur::where('is_actif', true)
+            ->where(function ($query) use ($search) {
+                $query->where('nom', 'like', "%{$search}%")
+                    ->orWhere('contact', 'like', "%{$search}%")
+                    ->orWhere('telephone', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            })
+            ->orderBy('nom')
+            ->limit(20)
             ->get();
 
         return response()->json($fournisseurs);

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Modifier le Client')
+@section('title', __('Edit customer'))
 
-@section('page-title', 'Modifier le Client')
-@section('page-description', 'Mettre à jour les informations du client')
+@section('page-title', __('Edit customer'))
+@section('page-description', __('Update customer information'))
 
 @section('content')
 <div class="max-w-2xl mx-auto">

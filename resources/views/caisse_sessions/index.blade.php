@@ -1,15 +1,27 @@
 @extends('layouts.app')
 
-@section('title', 'Sessions de Caisse')
-
-@section('page-title', 'Sessions de Caisse')
-@section('page-description', 'Gérez l\'ouverture et la fermeture des caisses')
+@section('title', __('Register sessions'))
+@section('page-title', __('Register sessions'))
+@section('page-description', __('Manage register opening and closing'))
 
 @section('content')
 <div class="bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
-        <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-800">Historique des sessions</h2>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <h2 class="text-lg font-semibold text-gray-800">Historique des sessions</h2>
+                <form method="GET" action="{{ route('caisse-sessions.index') }}" class="flex flex-col gap-2 sm:flex-row">
+                    <label for="session-search" class="sr-only">Rechercher par caissier, statut ou note</label>
+                    <input id="session-search" type="search" name="q" value="{{ request('q') }}" placeholder="Caissier, statut, note..." class="w-full rounded-lg border border-gray-300 px-4 py-2 sm:w-64">
+                    <label for="session-per-page" class="sr-only">Sessions par page</label>
+                    <select id="session-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2">
+                        @foreach([10, 25, 50, 100] as $pageSize)
+                            <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+                </form>
+            </div>
             <a href="{{ route('caisse-sessions.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
@@ -56,15 +68,15 @@
                             {{ $session->fermeture_at ? $session->fermeture_at->format('d/m/Y H:i') : '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ number_format($session->fond_initial, 2) }} €
+                            {{ number_format($session->fond_initial, 2) }} DH
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ number_format($session->total_ventes, 2) }} €
+                            {{ number_format($session->total_ventes, 2) }} DH
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($session->ecart !== null)
                                 <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full {{ $session->ecart == 0 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ number_format($session->ecart, 2) }} €
+                                    {{ number_format($session->ecart, 2) }} DH
                                 </span>
                             @else
                                 <span class="text-gray-400">-</span>
@@ -89,7 +101,7 @@
                                 @if($session->statut === 'ouverte')
                                     <form method="POST" action="{{ route('caisse-sessions.fermer', $session) }}" class="inline-flex items-center gap-1">
                                         @csrf
-                                        <label for="fond-final-{{ $session->id }}" class="sr-only">Fond final compté en euros</label>
+                                        <label for="fond-final-{{ $session->id }}" class="sr-only">Fond final compté en DH</label>
                                         <input id="fond-final-{{ $session->id }}" type="number" name="fond_final" step="0.01" min="0" required placeholder="Fond final" class="w-28 rounded border border-gray-300 px-2 py-1.5 text-sm focus:border-red-400 focus:ring-2 focus:ring-red-200">
                                         <button type="submit" aria-label="Fermer la session" title="Fermer la session" class="inline-flex h-9 w-9 items-center justify-center rounded text-red-600 hover:bg-red-50 hover:text-red-900">
                                             <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7V4.75A1.75 1.75 0 0 1 10.75 3h5.5A1.75 1.75 0 0 1 18 4.75V20H6V7h12m-8 5v4m4-4v4M3 7h18"></path></svg>
@@ -108,7 +120,10 @@
         </table>
     </div>
 
-    <div class="border-t border-gray-200 px-6 py-3">{{ $sessions->links() }}</div>
+    <div class="flex flex-col gap-3 border-t border-gray-200 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-600">{{ $sessions->total() }} session(s) — {{ $sessions->firstItem() ?? 0 }} à {{ $sessions->lastItem() ?? 0 }}</p>
+        {{ $sessions->links() }}
+    </div>
 
     @if($sessions->total() === 0)
         <div class="p-12 text-center">

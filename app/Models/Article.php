@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Article extends Model
@@ -30,6 +31,46 @@ class Article extends Model
         'is_actif' => 'boolean',
     ];
 
+    public function getImageUrlAttribute(): ?string
+    {
+        if (! $this->image) {
+            return null;
+        }
+
+        if (preg_match('#^https?://#i', $this->image)) {
+            return $this->directRemoteImageUrl($this->image);
+        }
+
+        $path = ltrim(str_replace('\\', '/', $this->image), '/');
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, strlen('storage/'));
+        }
+
+        $encodedPath = implode('/', array_map('rawurlencode', explode('/', $path)));
+
+        return request()->root().'/storage/'.$encodedPath;
+    }
+
+    private function directRemoteImageUrl(string $image): string
+    {
+        $host = parse_url($image, PHP_URL_HOST);
+
+        if (! is_string($host) || ! preg_match('/(^|\.)images\.search\.yahoo\.com$/i', $host)) {
+            return $image;
+        }
+
+        parse_str((string) parse_url($image, PHP_URL_QUERY), $query);
+        $imageUrl = $query['imgurl'] ?? null;
+
+        if (is_string($imageUrl)
+            && filter_var($imageUrl, FILTER_VALIDATE_URL)
+            && in_array(parse_url($imageUrl, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            return $imageUrl;
+        }
+
+        return $image;
+    }
+
     public function ligneFactures()
     {
         return $this->hasMany(LigneFacture::class);
@@ -52,7 +93,10 @@ class Article extends Model
 
     public function getTauxMargeAttribute(): float
     {
-        if ($this->prix_achat == 0) return 0;
+        if ($this->prix_achat == 0) {
+            return 0;
+        }
+
         return (($this->prix - $this->prix_achat) / $this->prix_achat) * 100;
     }
 
@@ -64,6 +108,14 @@ class Article extends Model
     public function estEnRupture(): bool
     {
         return $this->quantite_stock <= $this->stock_minimum;
+    }
+
+    public function scopeStockFaible(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query) {
+            $query->whereColumn('quantite_stock', '<=', 'stock_minimum')
+                ->orWhere('quantite_stock', '<=', 5);
+        });
     }
 
     public function decrementerStock($quantite)

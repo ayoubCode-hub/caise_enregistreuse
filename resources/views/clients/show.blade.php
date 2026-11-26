@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Détails du Client')
+@section('title', __('Customer details'))
 
-@section('page-title', 'Détails du Client')
-@section('page-description', 'Informations complètes sur le client')
+@section('page-title', __('Customer details'))
+@section('page-description', __('Complete customer information'))
 
 @section('content')
 <div class="max-w-4xl mx-auto">
@@ -68,11 +68,11 @@
                     <div class="space-y-4">
                         <div>
                             <p class="text-sm text-purple-600">Points fidélité</p>
-                            <p class="text-3xl font-bold text-purple-900">{{ $client->points_fidelite }}</p>
+                            <p data-client-loyalty-points class="text-3xl font-bold text-purple-900">{{ $client->points_fidelite }}</p>
                         </div>
                         <div>
                             <p class="text-sm text-purple-600">Crédit disponible</p>
-                            <p class="text-2xl font-bold text-purple-900">{{ number_format($client->credit, 2) }} €</p>
+                            <p class="text-2xl font-bold text-purple-900">{{ number_format($client->credit, 2) }} DH</p>
                         </div>
                         <div>
                             <p class="text-sm text-purple-600">Statut</p>
@@ -94,7 +94,7 @@
             <div class="mt-8 pt-6 border-t border-gray-200">
                 <h3 class="text-lg font-semibold text-gray-800 mb-4">Actions rapides</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <form action="{{ route('clients.ajouter-points', $client) }}" method="POST" class="bg-green-50 p-4 rounded-lg">
+                    <form data-loyalty-form action="{{ route('clients.ajouter-points', $client) }}" method="POST" class="bg-green-50 p-4 rounded-lg">
                         @csrf
                         <div class="flex items-center space-x-4">
                             <input type="number" name="points" min="1" placeholder="Points" required class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
@@ -104,7 +104,7 @@
                         </div>
                     </form>
 
-                    <form action="{{ route('clients.deduire-points', $client) }}" method="POST" class="bg-red-50 p-4 rounded-lg">
+                    <form data-loyalty-form action="{{ route('clients.deduire-points', $client) }}" method="POST" class="bg-red-50 p-4 rounded-lg">
                         @csrf
                         <div class="flex items-center space-x-4">
                             <input type="number" name="points" min="1" placeholder="Points" required class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent">
@@ -117,7 +117,7 @@
                     <form action="{{ route('clients.ajouter-credit', $client) }}" method="POST" class="bg-blue-50 p-4 rounded-lg">
                         @csrf
                         <div class="flex items-center space-x-4">
-                            <input type="number" name="montant" step="0.01" min="0.01" placeholder="Montant (€)" required class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <input type="number" name="montant" step="0.01" min="0.01" placeholder="Montant ( DH)" required class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                             <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium transition-colors">
                                 Ajouter crédit
                             </button>
@@ -138,7 +138,7 @@
                                     <p class="text-sm text-gray-500">{{ $facture->created_at->format('d/m/Y H:i') }}</p>
                                 </div>
                                 <div class="text-right">
-                                    <p class="font-bold text-blue-600">{{ number_format($facture->montant_net, 2) }} €</p>
+                                    <p class="font-bold text-blue-600">{{ number_format($facture->montant_net, 2) }} DH</p>
                                     <p class="text-xs text-gray-500">{{ $facture->statut }}</p>
                                 </div>
                             </div>
@@ -152,3 +152,46 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelectorAll('[data-loyalty-form]').forEach((form) => {
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+
+            const button = form.querySelector('button[type="submit"]');
+            const originalText = button.textContent.trim();
+            button.disabled = true;
+            button.textContent = 'Mise à jour...';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': form.querySelector('input[name="_token"]').value,
+                    },
+                    body: new FormData(form),
+                });
+                const result = await response.json();
+
+                if (!response.ok) {
+                    const validationMessage = Object.values(result.errors || {}).flat()[0];
+                    throw new Error(validationMessage || result.message || 'Impossible de modifier les points.');
+                }
+
+                document.querySelectorAll('[data-client-loyalty-points]').forEach((points) => {
+                    points.textContent = result.points_fidelite;
+                });
+                form.reset();
+                window.alert(result.message);
+            } catch (error) {
+                window.alert(error.message || 'Une erreur est survenue pendant la mise à jour des points.');
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        });
+    });
+</script>
+@endpush

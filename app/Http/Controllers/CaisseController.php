@@ -3,13 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\AuditLog;
+use App\Models\CaisseSession;
+use App\Models\Category;
+use App\Models\Client;
 use App\Models\Facture;
 use App\Models\LigneFacture;
-use App\Models\Client;
-use App\Models\CaisseSession;
-use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 class CaisseController extends Controller
 {
@@ -19,12 +24,13 @@ class CaisseController extends Controller
     public function index()
     {
         $articles = Article::where('quantite_stock', '>', 0)->where('is_actif', true)->get();
+        $categories = Category::orderBy('nom')->get();
         $currentSession = CaisseSession::where('user_id', auth()->id())
             ->where('statut', 'ouverte')
             ->latest()
             ->first();
 
-        return view('caisse.index', compact('articles', 'currentSession'));
+        return view('caisse.index', compact('articles', 'categories', 'currentSession'));
     }
 
     /**
@@ -32,13 +38,22 @@ class CaisseController extends Controller
      */
     public function search(Request $request)
     {
-        $query = $request->get('q');
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+        $query = trim($validated['q'] ?? '');
+        if ($query === '') {
+            return response()->json([]);
+        }
+
         $articles = Article::where('quantite_stock', '>', 0)
             ->where('is_actif', true)
-            ->where(function($q) use ($query) {
+            ->where(function ($q) use ($query) {
                 $q->where('code_barre', 'like', "%{$query}%")
-                  ->orWhere('nom', 'like', "%{$query}%");
+                    ->orWhere('nom', 'like', "%{$query}%");
             })
+            ->orderBy('nom')
+            ->limit(20)
             ->get();
 
         return response()->json($articles);
@@ -50,18 +65,18 @@ class CaisseController extends Controller
     public function processSale(Request $request)
     {
         $validated = $request->validate([
-            'client_id' => 'nullable|exists:clients,id',
+            'client_id' => ['nullable', 'integer', Rule::exists('clients', 'id')->where('is_active', true)],
             'client_nom' => 'nullable|string|max:255',
             'client_email' => 'nullable|email|max:255',
-            'client_telephone' => 'required|string|max:20',
+            'client_telephone' => 'required_without:client_id|nullable|string|max:20',
             'notes' => 'nullable|string',
             'mode_vente' => 'nullable|in:cash,credit',
             'articles' => 'required|array',
             'articles.*.id' => 'required|exists:articles,id',
             'articles.*.quantite' => 'required|integer|min:1',
-            'articles.*.remise' => 'nullable|numeric',
+            'articles.*.remise' => 'nullable|numeric|min:0',
             'articles.*.type_remise' => 'nullable|in:montant,pourcentage',
-            'remise_globale' => 'nullable|numeric',
+            'remise_globale' => 'nullable|numeric|min:0',
             'type_remise_globale' => 'nullable|in:montant,pourcentage',
             'montant_especes' => 'nullable|numeric|min:0',
             'montant_carte' => 'nullable|numeric|min:0',
@@ -71,22 +86,44 @@ class CaisseController extends Controller
 
         try {
             DB::beginTransaction();
+            $stockUpdates = [];
+            $client = null;
+
+            if (isset($validated['client_id'])) {
+                $client = Client::query()
+                    ->whereKey($validated['client_id'])
+                    ->where('is_active', true)
+                    ->lockForUpdate()
+                    ->first();
+
+                if (! $client) {
+                    DB::rollBack();
+
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Le client sélectionné est désactivé ou introuvable.',
+                    ], 422);
+                }
+            }
 
             // Get current cash session
             $currentSession = CaisseSession::where('user_id', auth()->id())
                 ->where('statut', 'ouverte')
+                ->lockForUpdate()
                 ->latest()
                 ->first();
 
-            if (!$currentSession) {
+            if (! $currentSession) {
+                DB::rollBack();
+
                 return response()->json([
                     'success' => false,
-                    'message' => 'Aucune session de caisse ouverte. Veuillez ouvrir la caisse d\'abord.'
+                    'message' => 'Aucune session de caisse ouverte. Veuillez ouvrir la caisse d\'abord.',
                 ], 400);
             }
 
             // Generate unique invoice number
-            $numeroFacture = 'FAC-' . date('Ymd-His');
+            $numeroFacture = 'FAC-'.now()->format('Ymd-His').'-'.Str::upper(Str::random(6));
 
             // Create the invoice
             $facture = Facture::create([
@@ -94,9 +131,9 @@ class CaisseController extends Controller
                 'user_id' => auth()->id(),
                 'client_id' => $validated['client_id'] ?? null,
                 'caisse_session_id' => $currentSession->id,
-                'client_nom' => $validated['client_nom'] ?? null,
-                'client_email' => $validated['client_email'] ?? null,
-                'client_telephone' => $validated['client_telephone'] ?? null,
+                'client_nom' => $client?->nom ?? $validated['client_nom'] ?? null,
+                'client_email' => $client?->email ?? $validated['client_email'] ?? null,
+                'client_telephone' => $client?->telephone ?? $validated['client_telephone'] ?? null,
                 'montant_total' => 0,
                 'montant_paye' => 0,
                 'remise' => 0,
@@ -114,13 +151,17 @@ class CaisseController extends Controller
 
             // Create invoice lines and update stock
             foreach ($validated['articles'] as $articleData) {
-                $article = Article::findOrFail($articleData['id']);
+                $article = Article::whereKey($articleData['id'])
+                    ->where('is_actif', true)
+                    ->lockForUpdate()
+                    ->firstOrFail();
 
                 if ($article->quantite_stock < $articleData['quantite']) {
                     DB::rollBack();
+
                     return response()->json([
                         'success' => false,
-                        'message' => "Stock insuffisant pour l'article: {$article->nom}"
+                        'message' => "Stock insuffisant pour l'article: {$article->nom}",
                     ], 400);
                 }
 
@@ -131,24 +172,44 @@ class CaisseController extends Controller
                     'article_id' => $article->id,
                     'quantite' => $articleData['quantite'],
                     'prix_unitaire' => $article->prix,
+                    'prix_achat_unitaire' => $article->prix_achat,
                     'prix_total' => $prixTotal,
                 ]);
 
                 // Apply item discount if provided
                 if (isset($articleData['remise']) && $articleData['remise'] > 0) {
+                    $typeRemise = $articleData['type_remise'] ?? 'montant';
+                    if (($typeRemise === 'pourcentage' && $articleData['remise'] > 100)
+                        || ($typeRemise === 'montant' && $articleData['remise'] > $prixTotal)) {
+                        throw ValidationException::withMessages([
+                            'articles' => "La remise dépasse le prix de l’article {$article->nom}.",
+                        ]);
+                    }
                     $ligneFacture->appliquerRemise($articleData['remise'], $articleData['type_remise'] ?? 'montant');
                 } else {
                     $ligneFacture->recalculerPrix();
                 }
 
                 // Update stock (only if not on hold)
-                if (!($validated['est_mise_en_attente'] ?? false)) {
+                if (! ($validated['est_mise_en_attente'] ?? false)) {
                     $article->decrementerStock($articleData['quantite']);
+                    $stockUpdates[$article->id] = [
+                        'id' => $article->id,
+                        'quantite_stock' => (int) $article->refresh()->quantite_stock,
+                    ];
                 }
             }
 
             // Apply global discount if provided
             if (isset($validated['remise_globale']) && $validated['remise_globale'] > 0) {
+                $typeRemiseGlobale = $validated['type_remise_globale'] ?? 'montant';
+                $sousTotalNet = (float) $facture->ligneFactures()->sum('prix_net');
+                if (($typeRemiseGlobale === 'pourcentage' && $validated['remise_globale'] > 100)
+                    || ($typeRemiseGlobale === 'montant' && $validated['remise_globale'] > $sousTotalNet)) {
+                    throw ValidationException::withMessages([
+                        'remise_globale' => 'La remise dépasse le montant de la facture.',
+                    ]);
+                }
                 $facture->appliquerRemise($validated['remise_globale'], $validated['type_remise_globale'] ?? 'montant');
             } else {
                 $facture->recalculerMontants();
@@ -188,6 +249,7 @@ class CaisseController extends Controller
 
             if ($modeVente === 'cash' && $totalPaye < $facture->montant_net) {
                 DB::rollBack();
+
                 return response()->json([
                     'success' => false,
                     'message' => 'Montant payé insuffisant',
@@ -198,11 +260,16 @@ class CaisseController extends Controller
 
             $monnaieRendue = $facture->traiterPaiement($especes, $carte, $cheque);
 
-            // Add loyalty points if client
-            if ($facture->client_id) {
-                $client = Client::find($facture->client_id);
-                $points = floor($facture->montant_net / 10);
-                $client->ajouterPoints($points);
+            $fidelite = null;
+            if ($client) {
+                $pointsGagnes = $facture->attribuerPointsFidelite();
+
+                $fidelite = [
+                    'client_id' => $client->id,
+                    'points_gagnes' => $pointsGagnes,
+                    'points_total' => (int) $client->fresh()->points_fidelite,
+                    'paiement_confirme' => $facture->statut === 'payee',
+                ];
             }
 
             AuditLog::log('create', 'factures', $facture->id, null, $facture->toArray(), 'Création facture caisse');
@@ -215,13 +282,23 @@ class CaisseController extends Controller
                 'numero_facture' => $facture->numero_facture,
                 'montant_total' => $facture->montant_net,
                 'monnaie_rendue' => $monnaieRendue,
+                'stocks' => array_values($stockUpdates),
+                'fidelite' => $fidelite,
             ]);
 
-        } catch (\Exception $e) {
+        } catch (ValidationException $e) {
             DB::rollBack();
+            throw $e;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+            Log::error('Erreur de traitement d’une vente.', [
+                'user_id' => auth()->id(),
+                'exception' => $e,
+            ]);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors du traitement de la vente: ' . $e->getMessage()
+                'message' => 'La vente n’a pas pu être enregistrée. Vérifiez les données et réessayez.',
             ], 500);
         }
     }
@@ -231,7 +308,8 @@ class CaisseController extends Controller
      */
     public function getArticle($id)
     {
-        $article = Article::findOrFail($id);
+        $article = Article::where('is_actif', true)->findOrFail($id);
+
         return response()->json($article);
     }
 
@@ -255,19 +333,30 @@ class CaisseController extends Controller
      */
     public function resumeCart(Facture $facture)
     {
-        if ($facture->user_id !== auth()->id()) {
-            return response()->json(['success' => false, 'message' => 'Non autorisé'], 403);
-        }
+        abort_unless($facture->user_id === auth()->id(), 403);
 
-        if (!$facture->est_mise_en_attente) {
-            return response()->json(['success' => false, 'message' => 'Ce panier n\'est pas en attente'], 400);
-        }
+        $heldCart = DB::transaction(function () use ($facture) {
+            $heldCart = Facture::with('ligneFactures.article')
+                ->whereKey($facture->id)
+                ->where('user_id', auth()->id())
+                ->lockForUpdate()
+                ->firstOrFail();
+            abort_unless($heldCart->est_mise_en_attente && $heldCart->statut === 'en_attente', 409);
 
-        $facture->reprendreDuAttente();
+            $data = $heldCart->toArray();
+            $data['ligne_factures'] = $heldCart->ligneFactures->map(fn ($ligne) => array_merge(
+                $ligne->toArray(),
+                ['article' => $ligne->article?->toArray()]
+            ))->all();
+            AuditLog::log('delete', 'factures', $heldCart->id, $heldCart->toArray(), null, 'Reprise panier en attente');
+            $heldCart->delete();
+
+            return $data;
+        });
 
         return response()->json([
             'success' => true,
-            'facture' => $facture->load('ligneFactures.article'),
+            'facture' => $heldCart,
         ]);
     }
 
@@ -276,7 +365,7 @@ class CaisseController extends Controller
      */
     public function cancelInvoice(Request $request, Facture $facture)
     {
-        if (!auth()->user()->peutAnnulerFacture()) {
+        if (! auth()->user()->peutAnnulerFacture()) {
             return response()->json(['success' => false, 'message' => 'Non autorisé'], 403);
         }
 
@@ -284,9 +373,13 @@ class CaisseController extends Controller
             'motif' => 'required|string',
         ]);
 
-        $facture->annuler($validated['motif'], auth()->id());
-
-        AuditLog::log('annuler', 'factures', $facture->id, null, $facture->toArray(), 'Annulation facture');
+        DB::transaction(function () use ($facture, $validated, $request) {
+            $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
+            abort_if($facture->statut !== 'en_attente', 409, 'Seule une facture en attente peut être annulée.');
+            $oldValues = $facture->toArray();
+            $facture->annuler($validated['motif'], $request->user()->id);
+            AuditLog::log('annuler', 'factures', $facture->id, $oldValues, $facture->toArray(), 'Annulation facture');
+        });
 
         return response()->json(['success' => true, 'message' => 'Facture annulée avec succès']);
     }
@@ -296,23 +389,89 @@ class CaisseController extends Controller
      */
     public function returnItem(Request $request, Facture $facture, LigneFacture $ligneFacture)
     {
+        abort_unless($request->user()->peutAnnulerFacture(), 403);
+
         if ($ligneFacture->facture_id !== $facture->id) {
             return response()->json(['success' => false, 'message' => 'Article non trouvé dans cette facture'], 404);
         }
 
-        if ($ligneFacture->est_retourne) {
-            return response()->json(['success' => false, 'message' => 'Article déjà retourné'], 400);
-        }
-
         $validated = $request->validate([
-            'motif' => 'required|string',
+            'motif' => 'required|string|max:1000',
         ]);
 
-        $ligneFacture->retourner($validated['motif']);
+        $retour = DB::transaction(function () use ($facture, $ligneFacture, $validated, $request) {
+            $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
+            abort_if($facture->statut !== 'payee', 409, 'Seuls les articles d’une facture payée peuvent être retournés.');
+            $ligne = LigneFacture::whereKey($ligneFacture->id)->lockForUpdate()->firstOrFail();
+            abort_if($ligne->facture_id !== $facture->id || $ligne->est_retourne, 409, 'Cette ligne ne peut pas être retournée.');
+            $sessionRemboursement = CaisseSession::where('user_id', $request->user()->id)
+                ->where('statut', 'ouverte')
+                ->lockForUpdate()
+                ->first();
+            abort_if(! $sessionRemboursement, 409, 'Ouvrez une session de caisse avant de rembourser un article.');
 
-        AuditLog::log('retour', 'ligne_factures', $ligneFacture->id, null, $ligneFacture->toArray(), 'Retour article');
+            $oldValues = $ligne->toArray();
+            $montantRembourseAvant = (float) $facture->ligneFactures()->sum('montant_rembourse');
+            $remboursement = $facture->calculerRemboursementPourLigne($ligne);
+            $ligne->retourner($validated['motif'], $remboursement + [
+                'remboursement_caisse_session_id' => $sessionRemboursement->id,
+            ]);
+            AuditLog::log('retour', 'ligne_factures', $ligne->id, $oldValues, $ligne->fresh()->toArray(), 'Retour article');
 
-        return response()->json(['success' => true, 'message' => 'Article retourné avec succès']);
+            $pointsRetires = 0;
+            $client = $facture->client_id
+                ? Client::whereKey($facture->client_id)->lockForUpdate()->first()
+                : null;
+
+            if ($client && $facture->loyalty_points_awarded_at) {
+                $montantRembourseApres = $montantRembourseAvant + (float) $remboursement['montant_rembourse'];
+                $pointsConservesAvant = (int) floor(
+                    max(0, (float) $facture->montant_net - $montantRembourseAvant)
+                    / Client::MONTANT_PAR_POINT_FIDELITE
+                );
+                $pointsConservesApres = (int) floor(
+                    max(0, (float) $facture->montant_net - $montantRembourseApres)
+                    / Client::MONTANT_PAR_POINT_FIDELITE
+                );
+                $pointsARetirer = max(0, $pointsConservesAvant - $pointsConservesApres);
+                $pointsRetires = min((int) $client->points_fidelite, $pointsARetirer);
+
+                if ($pointsRetires > 0) {
+                    $client->deduirePoints($pointsRetires);
+                }
+            }
+
+            $sessionRemboursement->calculerTotals();
+
+            return [
+                'remboursement' => $remboursement,
+                'points_retires' => $pointsRetires,
+                'points_fidelite' => $client ? (int) $client->fresh()->points_fidelite : null,
+            ];
+        });
+
+        if (! $request->expectsJson()) {
+            $remboursement = $retour['remboursement'];
+            $modes = collect([
+                'espèces' => $remboursement['remboursement_especes'],
+                'carte' => $remboursement['remboursement_carte'],
+                'chèque' => $remboursement['remboursement_cheque'],
+            ])->filter(fn (float $montant): bool => $montant > 0)
+                ->map(fn (float $montant, string $mode): string => number_format($montant, 2, ',', ' ').' DH '.$mode)
+                ->implode(', ');
+            $message = 'Article retourné. Remboursement : '
+                .number_format($remboursement['montant_rembourse'], 2, ',', ' ')
+                .' DH'.($modes !== '' ? ' ('.$modes.')' : '')
+                .'. Points fidélité retirés : '.$retour['points_retires'].'.';
+
+            return redirect()->route('factures.show', $facture)->with('success', $message);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Article retourné avec succès',
+            ...$retour,
+        ]);
     }
 
     /**
@@ -330,14 +489,28 @@ class CaisseController extends Controller
 
     public function ticket(Facture $facture)
     {
+        abort_unless(
+            auth()->user()->isGerant()
+                || auth()->user()->isAdministrateur()
+                || $facture->user_id === auth()->id(),
+            403
+        );
         $facture->load(['ligneFactures.article', 'user', 'client']);
+
         return view('caisse.ticket', compact('facture'));
     }
 
     public function rapportZ(CaisseSession $session)
     {
+        abort_unless(
+            auth()->user()->isGerant()
+                || auth()->user()->isAdministrateur()
+                || $session->user_id === auth()->id(),
+            403
+        );
         $session->load(['mouvements', 'user', 'terminal']);
         $session->calculerTotals(); // Ensure totals are up to date
+
         return view('caisse.rapport_z', compact('session'));
     }
 }

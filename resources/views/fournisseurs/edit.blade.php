@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Modifier le Fournisseur')
+@section('title', __('Edit supplier'))
 
-@section('page-title', 'Modifier le Fournisseur')
-@section('page-description', 'Mettre à jour les informations du fournisseur')
+@section('page-title', __('Edit supplier'))
+@section('page-description', __('Update supplier information'))
 
 @section('content')
 <div class="max-w-2xl mx-auto">

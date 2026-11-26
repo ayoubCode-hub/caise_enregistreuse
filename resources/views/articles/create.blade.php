@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Ajouter un Article')
+@section('title', __('Add product'))
 
-@section('page-title', 'Ajouter un Article')
-@section('page-description', 'Créer un nouveau produit dans votre catalogue')
+@section('page-title', __('Add product'))
+@section('page-description', __('Add a new product to your catalog'))
 
 @section('content')
 <div class="max-w-2xl mx-auto">
@@ -25,18 +25,7 @@
                 </div>
 
                 <!-- Catégorie -->
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Catégorie</label>
-                    <select name="categorie" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="">Sélectionner une catégorie</option>
-                        <option value="alimentation">Alimentation</option>
-                        <option value="boissons">Boissons</option>
-                        <option value="snacks">Snacks</option>
-                        <option value="electronique">Électronique</option>
-                        <option value="maison">Maison</option>
-                        <option value="vetement">Vêtement</option>
-                    </select>
-                </div>
+                @include('articles.partials.category-field')
 
                 <!-- Fournisseur -->
                 <div>
@@ -51,13 +40,13 @@
 
                 <!-- Prix de vente -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Prix de vente (€) *</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Prix de vente ( DH) *</label>
                     <input type="number" name="prix" step="0.01" min="0" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                 </div>
 
                 <!-- Prix d'achat -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Prix d'achat (€)</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Prix d'achat ( DH)</label>
                     <input type="number" name="prix_achat" step="0.01" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                 </div>
 
@@ -81,14 +70,23 @@
 
                 <!-- Code-barres -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Code-barres</label>
-                    <input type="text" name="code_barre" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Code-barres *</label>
+                    <input type="text" name="code_barre" value="{{ old('code_barre') }}" required maxlength="50" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    @error('code_barre')
+                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Image -->
                 <div class="md:col-span-2">
                     <label class="block text-sm font-medium text-gray-700 mb-2">Image</label>
-                    <input type="file" name="image" accept="image/*" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <p class="mb-2 text-sm text-gray-500">Choisissez une image depuis votre appareil ou indiquez une URL publique HTTP/HTTPS. Un chemin local saisi en texte (par exemple C:\images\photo.jpg) n’est pas accessible par le navigateur.</p>
+                    <label for="image" class="mb-1 block text-sm font-medium text-gray-700">Fichier depuis cet appareil</label>
+                    <input id="image" type="file" name="image" accept="image/*" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500">
+                    @error('image')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                    <label for="image_url" class="mb-1 mt-4 block text-sm font-medium text-gray-700">Ou lien d’image distant</label>
+                    <input id="image_url" type="url" name="image_url" value="{{ old('image_url') }}" placeholder="https://exemple.com/image.jpg" class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500">
+                    @error('image_url')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
 
                 <!-- Statut -->

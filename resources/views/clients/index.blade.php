@@ -1,17 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'Gestion des Clients')
+@section('title', __('Customer management'))
 
-@section('page-title', 'Gestion des Clients')
-@section('page-description', 'Gérez votre base de clients et leur fidélité')
+@section('page-title', __('Customer management'))
+@section('page-description', __('Manage your customer records and loyalty'))
 
 @section('content')
 <div class="bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex w-full items-center sm:w-auto">
-                <input type="text" id="search" placeholder="Rechercher des clients..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-64">
-            </div>
+            <form method="GET" action="{{ route('clients.index') }}" class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <label for="client-list-search" class="sr-only">Rechercher par nom, email, téléphone ou carte fidélité</label>
+                <input id="client-list-search" type="search" name="q" value="{{ request('q') }}" placeholder="Nom, email, téléphone, carte fidélité..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-72">
+                <label for="client-per-page" class="sr-only">Clients par page</label>
+                <select id="client-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                    @foreach([10, 25, 50, 100] as $pageSize)
+                        <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+            </form>
             <a href="{{ route('clients.create') }}" class="flex items-center space-x-2 self-start rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700 sm:self-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
@@ -60,7 +68,7 @@
                             </span>
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ number_format($client->credit, 2) }} €
+                            {{ number_format($client->credit, 2) }} DH
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                             {{ $client->numero_carte_fidelite ?? '-' }}
@@ -99,7 +107,10 @@
         </table>
     </div>
 
-    <div class="border-t border-gray-200 px-6 py-3">{{ $clients->links() }}</div>
+    <div class="flex flex-col gap-3 border-t border-gray-200 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-600">{{ $clients->total() }} client(s) — {{ $clients->firstItem() ?? 0 }} à {{ $clients->lastItem() ?? 0 }}</p>
+        {{ $clients->links() }}
+    </div>
 
     @if($clients->total() === 0)
         <div class="p-12 text-center">

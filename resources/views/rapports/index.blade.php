@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Rapports')
+@section('title', __('Reports'))
 
 @section('content')
 <div class="max-w-7xl mx-auto">

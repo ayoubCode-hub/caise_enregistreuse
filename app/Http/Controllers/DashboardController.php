@@ -3,29 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
-use App\Models\Facture;
-use App\Models\Client;
 use App\Models\CaisseSession;
-use Illuminate\Http\Request;
+use App\Models\Client;
+use App\Models\Facture;
+use App\Models\LigneFacture;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        if (auth()->user()?->isPlatformAdministrator()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         // Get today's statistics
         $today = now()->startOfDay();
         $ventesAujourdhui = Facture::whereDate('created_at', $today)
             ->where('statut', 'payee')
-            ->sum('montant_net');
+            ->sum('montant_net')
+            - LigneFacture::whereDate('retourne_at', $today)->sum('montant_rembourse');
 
         $nombreVentesAujourdhui = Facture::whereDate('created_at', $today)
             ->where('statut', 'payee')
             ->count();
 
         // Get stock alerts
-        $articlesStockFaible = Article::where('quantite_stock', '<=', \DB::raw('stock_minimum'))
-            ->orWhere('quantite_stock', '<=', 5)
-            ->count();
+        $articlesStockFaible = Article::stockFaible()->count();
 
         // Get client count
         $nombreClients = Client::count();
@@ -44,8 +47,8 @@ class DashboardController extends Controller
             ->get();
 
         // Get low stock articles
-        $articlesStockBas = Article::where('quantite_stock', '<=', \DB::raw('stock_minimum'))
-            ->orWhere('quantite_stock', '<=', 5)
+        $articlesStockBas = Article::stockFaible()
+            ->where('quantite_stock', '<=', \DB::raw('stock_minimum'))
             ->take(5)
             ->get();
 

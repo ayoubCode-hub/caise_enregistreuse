@@ -5,11 +5,14 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
+    public const LIMITE_REMISE_GERANT = 500;
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
@@ -25,6 +28,8 @@ class User extends Authenticatable
         'role',
         'is_active',
         'pin_code',
+        'must_change_password',
+        'organization_id',
     ];
 
     /**
@@ -35,6 +40,7 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'pin_code'
     ];
 
     /**
@@ -48,6 +54,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'has_logged_in' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -76,6 +84,11 @@ class User extends Authenticatable
         return $this->hasMany(AuditLog::class);
     }
 
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
     public function isCaissier(): bool
     {
         return $this->role === 'caissier';
@@ -91,6 +104,34 @@ class User extends Authenticatable
         return $this->role === 'administrateur';
     }
 
+    public function isSuperviseur(): bool
+    {
+        return $this->role === 'superviseur';
+    }
+
+    public function isAdminSysteme(): bool
+    {
+        return $this->role === 'admin_systeme';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin'
+            || ($this->role === 'administrateur' && $this->organization_id === null)
+            || ($this->relationLoaded('organization') ? $this->organization : $this->organization()->first())?->is_super_admin === true;
+    }
+
+    public function isPlatformAdministrator(): bool
+    {
+        return $this->isSuperAdmin() || $this->isSuperviseur() || $this->isAdminSysteme();
+    }
+
+    public function isPlatformSupervisor(): bool
+    {
+        return in_array($this->role, ['super_admin', 'superviseur', 'admin_systeme'], true)
+            || ($this->relationLoaded('organization') ? $this->organization : $this->organization()->first())?->is_super_admin === true;
+    }
+
     public function peutAnnulerFacture(): bool
     {
         return $this->isGerant() || $this->isAdministrateur();
@@ -98,8 +139,13 @@ class User extends Authenticatable
 
     public function peutFaireRemiseImportante($montant): bool
     {
-        if ($this->isAdministrateur()) return true;
-        if ($this->isGerant() && $montant <= 50) return true;
+        if ($this->isAdministrateur()) {
+            return true;
+        }
+        if ($this->isGerant() && $montant <= self::LIMITE_REMISE_GERANT) {
+            return true;
+        }
+
         return false;
     }
 }

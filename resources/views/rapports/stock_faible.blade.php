@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Faible')
+@section('title', __('Low stock report'))
 
 @section('content')
 <div class="max-w-7xl mx-auto">
@@ -24,7 +24,7 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $article->nom }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-red-600">{{ $article->quantite_stock }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600">{{ number_format($article->prix, 2) }} €</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-blue-600">{{ number_format($article->prix, 2) }} DH</td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @if($article->quantite_stock == 0)
                                         <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Rupture</span>
@@ -40,10 +40,14 @@
                 </table>
             </div>
 
+            @include('rapports.partials.pagination', ['items' => $articles])
+
             <div class="mt-6">
-                <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                    ← Retour aux rapports
-                </a>
+                @if(auth()->user()->isGerant() || auth()->user()->isAdministrateur())
+                    <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">
+                        ← Retour aux rapports
+                    </a>
+                @endif
             </div>
         </div>
     </div>

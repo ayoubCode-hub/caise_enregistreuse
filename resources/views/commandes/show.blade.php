@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Commande #' . $commande->numero_commande)
+@section('title', __('Order #:number', ['number' => $commande->numero_commande]))
 
-@section('page-title', 'Commande #' . $commande->numero_commande)
-@section('page-description', 'Détails de la commande fournisseur')
+@section('page-title', __('Order #:number', ['number' => $commande->numero_commande]))
+@section('page-description', __('Supplier order details'))
 
 @section('content')
 <div class="space-y-6">
@@ -94,7 +94,7 @@
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
             <p class="text-sm text-gray-500">Montant total</p>
-            <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($commande->montant_total, 2) }} €</p>
+            <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($commande->montant_total, 2) }} DH</p>
         </div>
     </div>
 
@@ -129,8 +129,8 @@
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->article->nom }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->quantite_commandee }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->quantite_recue }}</td>
-                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_unitaire, 2) }} €</td>
-                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_total, 2) }} €</td>
+                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_unitaire, 2) }} DH</td>
+                                <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_total, 2) }} DH</td>
                             </tr>
                         @endforeach
                     </tbody>

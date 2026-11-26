@@ -3,21 +3,48 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\CaisseSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
-    public function showLoginForm()
+    public function showLoginForm(Request $request)
     {
         if (Auth::check()) {
+            if (Auth::user()->isPlatformAdministrator()) {
+                return redirect()->route('admin.dashboard');
+            }
+
             return redirect()->route('dashboard');
         }
 
-        return view('auth.login');
+        $espace = $request->query('espace');
+        if (! in_array($espace, ['superviseur', 'caisse'], true)) {
+            $espace = null;
+        }
+
+        return view('auth.login', compact('espace'));
+    }
+
+    public function showSupervisorLoginForm()
+    {
+        if (Auth::check()) {
+            return Auth::user()->isPlatformAdministrator()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
+        }
+
+        $espace = 'superviseur';
+
+        return view('auth.login', compact('espace'));
+    }
+
+    public function loginAsSupervisor(Request $request)
+    {
+        $request->merge(['espace' => 'superviseur']);
+
+        return $this->login($request);
     }
 
     public function login(Request $request)
@@ -25,67 +52,71 @@ class LoginController extends Controller
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
+            'espace' => ['nullable', 'string', 'in:superviseur,caisse'],
         ]);
 
         $defaultAdminEmail = 'admin@caisse.com';
         $defaultAdminPassword = 'admin123';
-
-        if ($credentials['email'] !== $defaultAdminEmail || $credentials['password'] !== $defaultAdminPassword) {
-            return back()->withErrors([
-                'email' => 'Seul le compte administrateur autorisé peut accéder à la caisse.',
-            ])->onlyInput('email');
-        }
-
-        $user = User::firstOrCreate(
-            ['email' => $defaultAdminEmail],
-            [
-                'name' => 'Administrateur',
-                'password' => Hash::make($defaultAdminPassword),
-                'role' => 'administrateur',
-                'is_active' => true,
-            ]
-        );
-
-        if (! $user->is_active || ! $user->isAdministrateur()) {
-            return back()->withErrors([
-                'email' => 'Compte administrateur requis pour accéder à la caisse.',
-            ])->onlyInput('email');
-        }
-
-        if (Auth::attempt([
-            'email' => $user->email,
+        if (! Auth::attempt([
+            'email' => $credentials['email'],
             'password' => $credentials['password'],
             'is_active' => true,
         ], $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
-            $currentSession = CaisseSession::where('user_id', $user->id)
-                ->where('statut', 'ouverte')
-                ->latest()
-                ->first();
-
-            if (! $currentSession) {
-                CaisseSession::create([
-                    'user_id' => $user->id,
-                    'fond_initial' => 0,
-                    'fond_final' => 0,
-                    'total_ventes' => 0,
-                    'total_especes' => 0,
-                    'total_carte' => 0,
-                    'total_cheque' => 0,
-                    'ecart' => 0,
-                    'statut' => 'ouverte',
-                    'ouverture_at' => now(),
-                    'notes' => 'Session ouverte automatiquement après connexion',
-                ]);
-            }
-
-            return redirect()->intended(route('dashboard'));
+            return back()->withErrors([
+                'email' => 'Identifiants invalides.',
+            ])->onlyInput('email', 'espace');
         }
 
-        return back()->withErrors([
-            'email' => 'Identifiants invalides.',
-        ])->onlyInput('email');
+        $user = Auth::user();
+        $accessError = null;
+
+        if ($user->organization && $user->organization->status === 'pending') {
+            $accessError = 'Votre organisation est actuellement en attente de validation par le superviseur. Vous recevrez l’accès dès son approbation.';
+        } elseif ($user->organization && $user->organization->status === 'rejected') {
+            $accessError = 'La demande d’activation pour votre organisation a été refusée. Raison : '.($user->organization->rejection_reason ?: 'Non spécifiée.');
+        } elseif ($user->organization && $user->organization->status === 'suspended') {
+            $accessError = 'Votre organisation est actuellement suspendue. Veuillez contacter l’administrateur de la plateforme.';
+        } elseif ($user->organization && ! $user->organization->isSubscriptionActive() && ! $user->isAdministrateur()) {
+            $accessError = 'L’abonnement de votre organisation a expiré. Veuillez contacter votre administrateur.';
+        }
+
+        if ($accessError === null) {
+            $espace = $credentials['espace'] ?? null;
+
+            if ($espace === 'superviseur' && ! $user->isPlatformAdministrator()) {
+                $accessError = 'Accès refusé : Ce compte ne possède pas les privilèges Superviseur / Admin Système. Veuillez utiliser l’Espace Caisse & Magasin.';
+            } elseif ($espace === 'caisse' && $user->isPlatformAdministrator()) {
+                $accessError = 'Ce compte est réservé à la supervision de la plateforme. Veuillez vous connecter via l’Espace Superviseur.';
+            }
+        }
+
+        if ($accessError !== null) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return back()->withErrors([
+                'email' => $accessError,
+            ])->onlyInput('email', 'espace');
+        }
+
+        $request->session()->regenerate();
+        $user->forceFill(['has_logged_in' => true])->save();
+
+        if ($user->must_change_password || Hash::check($defaultAdminPassword, $user->password)) {
+            return redirect()->route('password.change');
+        }
+
+        if ($user->isPlatformAdministrator()) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->organization && ! $user->organization->isSubscriptionActive()) {
+            return redirect()->route('subscription.index')
+                ->with('error', 'Votre abonnement a expiré. Veuillez le renouveler pour rétablir l’accès complet.');
+        }
+
+        return redirect()->intended(route('dashboard'));
     }
 
     public function logout(Request $request)

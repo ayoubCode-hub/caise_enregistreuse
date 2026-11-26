@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
-@section('title', 'Ajouter un Client')
+@section('title', __('Add customer'))
 
-@section('page-title', 'Ajouter un Client')
-@section('page-description', 'Créer un nouveau client dans votre base')
+@section('page-title', __('Add customer'))
+@section('page-description', __('Add a new customer to your records'))
 
 @section('content')
 <div class="max-w-2xl mx-auto">

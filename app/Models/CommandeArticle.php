@@ -54,4 +54,18 @@ class CommandeArticle extends Model
 
         return $this;
     }
+
+    public function recevoir(): void
+    {
+        $article = $this->article()->lockForUpdate()->firstOrFail();
+        $quantiteRestante = $this->quantite_commandee - $this->quantite_recue;
+
+        if ($quantiteRestante <= 0) {
+            return;
+        }
+
+        $article->incrementerStock($quantiteRestante);
+        $article->forceFill(['prix_achat' => $this->prix_unitaire])->save();
+        $this->update(['quantite_recue' => $this->quantite_commandee]);
+    }
 }

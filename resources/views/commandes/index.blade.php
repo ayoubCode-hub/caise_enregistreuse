@@ -1,15 +1,28 @@
 @extends('layouts.app')
 
-@section('title', 'Commandes Fournisseurs')
+@section('title', __('Supplier orders'))
 
-@section('page-title', 'Commandes Fournisseurs')
-@section('page-description', 'Gérez vos commandes auprès des fournisseurs')
+@section('page-title', __('Supplier orders'))
+@section('page-description', __('Manage your supplier orders'))
 
 @section('content')
 <div class="bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
         <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-gray-800">Liste des commandes</h2>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                <h2 class="text-lg font-semibold text-gray-800">Liste des commandes</h2>
+                <form method="GET" action="{{ route('commandes.index') }}" class="flex flex-col gap-2 sm:flex-row">
+                    <label for="order-search" class="sr-only">Rechercher par numéro, fournisseur ou statut</label>
+                    <input id="order-search" type="search" name="q" value="{{ request('q') }}" placeholder="N° commande, fournisseur, statut..." class="w-full rounded-lg border border-gray-300 px-4 py-2 sm:w-64">
+                    <label for="order-per-page" class="sr-only">Commandes par page</label>
+                    <select id="order-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2">
+                        @foreach([10, 25, 50, 100] as $pageSize)
+                            <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+                </form>
+            </div>
             <a href="{{ route('commandes.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
@@ -44,7 +57,7 @@
                             {{ $commande->date_commande ? $commande->date_commande->format('d/m/Y') : '-' }}
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                            {{ number_format($commande->montant_total, 2) }} €
+                            {{ number_format($commande->montant_total, 2) }} DH
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap">
                             @switch($commande->statut)
@@ -101,7 +114,10 @@
         </table>
     </div>
 
-    <div class="border-t border-gray-200 px-6 py-3">{{ $commandes->links() }}</div>
+    <div class="flex flex-col gap-3 border-t border-gray-200 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-600">{{ $commandes->total() }} commande(s) — {{ $commandes->firstItem() ?? 0 }} à {{ $commandes->lastItem() ?? 0 }}</p>
+        {{ $commandes->links() }}
+    </div>
 
     @if($commandes->total() === 0)
         <div class="p-12 text-center">

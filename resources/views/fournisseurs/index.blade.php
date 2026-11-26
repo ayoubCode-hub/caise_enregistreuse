@@ -1,17 +1,25 @@
 @extends('layouts.app')
 
-@section('title', 'Gestion des Fournisseurs')
+@section('title', __('Supplier management'))
 
-@section('page-title', 'Gestion des Fournisseurs')
-@section('page-description', 'Gérez vos fournisseurs et leurs commandes')
+@section('page-title', __('Supplier management'))
+@section('page-description', __('Manage your suppliers and their orders'))
 
 @section('content')
 <div class="bg-white rounded-xl shadow-sm">
     <div class="p-6 border-b border-gray-200">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex w-full items-center sm:w-auto">
-                <input type="text" id="search" placeholder="Rechercher des fournisseurs..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-64">
-            </div>
+            <form method="GET" action="{{ route('fournisseurs.index') }}" class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+                <label for="supplier-list-search" class="sr-only">Rechercher par nom, contact, téléphone ou email</label>
+                <input id="supplier-list-search" type="search" name="q" value="{{ request('q') }}" placeholder="Nom, contact, téléphone, email..." class="w-full rounded-lg border border-gray-300 px-4 py-2 focus:border-transparent focus:ring-2 focus:ring-blue-500 sm:w-72">
+                <label for="supplier-per-page" class="sr-only">Fournisseurs par page</label>
+                <select id="supplier-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2 focus:ring-2 focus:ring-blue-500">
+                    @foreach([10, 25, 50, 100] as $pageSize)
+                        <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                    @endforeach
+                </select>
+                <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+            </form>
             <a href="{{ route('fournisseurs.create') }}" class="flex items-center space-x-2 self-start rounded-lg bg-blue-600 px-4 py-2 font-medium text-white transition-colors hover:bg-blue-700 sm:self-auto">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
@@ -98,7 +106,10 @@
         </table>
     </div>
 
-    <div class="border-t border-gray-200 px-6 py-3">{{ $fournisseurs->links() }}</div>
+    <div class="flex flex-col gap-3 border-t border-gray-200 px-6 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-gray-600">{{ $fournisseurs->total() }} fournisseur(s) — {{ $fournisseurs->firstItem() ?? 0 }} à {{ $fournisseurs->lastItem() ?? 0 }}</p>
+        {{ $fournisseurs->links() }}
+    </div>
 
     @if($fournisseurs->total() === 0)
         <div class="p-12 text-center">

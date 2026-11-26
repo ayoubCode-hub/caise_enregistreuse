@@ -22,7 +22,7 @@
         }
     </style>
 </head>
-<body onload="window.print();">
+<body>
     <div class="ticket">
         <div class="center">
             <h2>MON MAGASIN</h2>
@@ -51,7 +51,7 @@
                 @foreach($facture->ligneFactures as $ligne)
                 <tr>
                     <td class="left">{{ $ligne->quantite }} x {{ $ligne->article->nom }}</td>
-                    <td class="right">{{ number_format($ligne->prix_total, 2) }} €</td>
+                    <td class="right">{{ number_format($ligne->prix_total, 2) }} DH</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -63,16 +63,16 @@
             @if($facture->remise > 0)
             <tr>
                 <td class="left">Sous-total:</td>
-                <td class="right">{{ number_format($facture->montant_total, 2) }} €</td>
+                <td class="right">{{ number_format($facture->montant_total, 2) }} DH</td>
             </tr>
             <tr>
                 <td class="left">Remise:</td>
-                <td class="right">-{{ number_format($facture->remise, 2) }} {{ $facture->type_remise === 'pourcentage' ? '%' : '€' }}</td>
+                <td class="right">-{{ number_format($facture->remise, 2) }} {{ $facture->type_remise === 'pourcentage' ? '%' : ' DH' }}</td>
             </tr>
             @endif
             <tr class="total-row">
                 <td class="left">NET À PAYER:</td>
-                <td class="right">{{ number_format($facture->montant_net, 2) }} €</td>
+                <td class="right">{{ number_format($facture->montant_net, 2) }} DH</td>
             </tr>
         </table>
 
@@ -80,16 +80,16 @@
 
         <table>
             @if($facture->montant_especes > 0)
-            <tr><td class="left">Espèces:</td><td class="right">{{ number_format($facture->montant_especes, 2) }} €</td></tr>
+            <tr><td class="left">Espèces:</td><td class="right">{{ number_format($facture->montant_especes, 2) }} DH</td></tr>
             @endif
             @if($facture->montant_carte > 0)
-            <tr><td class="left">Carte:</td><td class="right">{{ number_format($facture->montant_carte, 2) }} €</td></tr>
+            <tr><td class="left">Carte:</td><td class="right">{{ number_format($facture->montant_carte, 2) }} DH</td></tr>
             @endif
             @if($facture->montant_cheque > 0)
-            <tr><td class="left">Chèque:</td><td class="right">{{ number_format($facture->montant_cheque, 2) }} €</td></tr>
+            <tr><td class="left">Chèque:</td><td class="right">{{ number_format($facture->montant_cheque, 2) }} DH</td></tr>
             @endif
             @if($facture->monnaie_rendue > 0)
-            <tr><td class="left">Rendu:</td><td class="right">{{ number_format($facture->monnaie_rendue, 2) }} €</td></tr>
+            <tr><td class="left">Rendu:</td><td class="right">{{ number_format($facture->monnaie_rendue, 2) }} DH</td></tr>
             @endif
         </table>
 
@@ -99,5 +99,34 @@
             <p>A bientôt</p>
         </div>
     </div>
+    @php
+        $ticketLines = $facture->ligneFactures->map(fn ($ligne) => [
+            'name' => $ligne->article->nom,
+            'quantity' => $ligne->quantite,
+            'total' => (float) $ligne->prix_total,
+        ])->values();
+    @endphp
+    <script>
+        window.addEventListener('load', async () => {
+            const returnToRegister = @json(request()->boolean('return_to_register'));
+            const data = {
+                invoiceNumber: @json($facture->numero_facture),
+                date: @json($facture->created_at->format('d/m/Y H:i')),
+                total: @json((float) $facture->montant_net),
+                lines: @json($ticketLines),
+            };
+
+            try {
+                if (window.electronAPI && await window.electronAPI.printTicket(data)) {
+                    if (returnToRegister) window.history.back();
+                    return;
+                }
+            } catch (error) {
+                console.error('Impression thermique indisponible :', error);
+            }
+            window.print();
+            if (returnToRegister) window.history.back();
+        });
+    </script>
 </body>
 </html>

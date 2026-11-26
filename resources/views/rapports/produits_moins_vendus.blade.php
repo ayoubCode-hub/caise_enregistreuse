@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Produits Moins Vendus')
+@section('title', __('Least sold products'))
 
 @section('content')
 <div class="max-w-7xl mx-auto">
@@ -24,13 +24,15 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $article->nom }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-red-600">{{ $article->total_quantity ?? 0 }}</td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($article->total_sales ?? 0, 2) }} €</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($article->total_sales ?? 0, 2) }} DH</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ $article->quantite_stock }}</td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
+
+            @include('rapports.partials.pagination', ['items' => $articles])
 
             <div class="mt-6">
                 <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">
