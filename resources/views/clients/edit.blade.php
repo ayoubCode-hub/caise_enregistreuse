@@ -6,67 +6,69 @@
 @section('page-description', __('Update customer information'))
 
 @section('content')
-<div class="max-w-2xl mx-auto">
-    <div class="bg-white rounded-xl shadow-sm p-6">
-        <form action="{{ route('clients.update', $client) }}" method="POST">
+<div class="mx-auto max-w-3xl space-y-6">
+    <section aria-labelledby="customer-information-heading" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+        <div class="border-b border-slate-100 px-5 py-5 sm:px-6">
+            <h2 id="customer-information-heading" class="text-base font-bold text-slate-900">{{ __('Informations du client') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Les champs marqués d’un astérisque sont obligatoires.') }}</p>
+        </div>
+        <form action="{{ route('clients.update', $client) }}" method="POST" class="p-5 sm:p-6">
             @csrf
             @method('PUT')
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <!-- Nom -->
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2">
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Nom du client *</label>
-                    <input type="text" name="nom" value="{{ $client->nom }}" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label for="nom" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Nom du client') }} <span class="text-rose-600">*</span></label>
+                    <input id="nom" type="text" name="nom" value="{{ old('nom', $client->nom) }}" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('nom') border-rose-400 @enderror">
+                    @error('nom')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Email -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
-                    <input type="email" name="email" value="{{ $client->email }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label for="email" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Email') }}</label>
+                    <input id="email" type="email" name="email" value="{{ old('email', $client->email) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('email') border-rose-400 @enderror">
+                    @error('email')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Téléphone -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Téléphone</label>
-                    <input type="tel" name="telephone" value="{{ $client->telephone }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label for="telephone" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Téléphone') }}</label>
+                    <input id="telephone" type="tel" name="telephone" value="{{ old('telephone', $client->telephone) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('telephone') border-rose-400 @enderror">
+                    @error('telephone')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Adresse -->
                 <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Adresse</label>
-                    <input type="text" name="adresse" value="{{ $client->adresse }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label for="adresse" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Adresse') }}</label>
+                    <input id="adresse" type="text" name="adresse" value="{{ old('adresse', $client->adresse) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('adresse') border-rose-400 @enderror">
+                    @error('adresse')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Numéro carte fidélité -->
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Numéro de carte fidélité</label>
-                    <input type="text" name="numero_carte_fidelite" value="{{ $client->numero_carte_fidelite }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <label for="numero_carte_fidelite" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Numéro de carte fidélité') }}</label>
+                    <input id="numero_carte_fidelite" type="text" name="numero_carte_fidelite" value="{{ old('numero_carte_fidelite', $client->numero_carte_fidelite) }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('numero_carte_fidelite') border-rose-400 @enderror">
+                    @error('numero_carte_fidelite')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
 
-                <!-- Notes -->
-                <div class="md:col-span-2">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-                    <textarea name="notes" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ $client->notes }}</textarea>
-                </div>
-
-                <!-- Statut -->
-                <div class="md:col-span-2">
-                    <label class="flex items-center space-x-2">
-                        <input type="checkbox" name="is_active" value="1" {{ $client->is_active ? 'checked' : '' }} class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500">
-                        <span class="text-sm font-medium text-gray-700">Client actif</span>
+                <div>
+                    <label for="is_active" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Statut') }}</label>
+                    <label class="flex h-[46px] items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm shadow-sm">
+                        <input type="checkbox" name="is_active" value="1" {{ old('is_active', $client->is_active ? '1' : '0') ? 'checked' : '' }} class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
+                        <span class="font-medium text-slate-700">{{ __('Client actif') }}</span>
                     </label>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="notes" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Notes') }}</label>
+                    <textarea id="notes" name="notes" rows="3" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('notes') border-rose-400 @enderror">{{ old('notes', $client->notes) }}</textarea>
+                    @error('notes')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
                 </div>
             </div>
 
-            <div class="mt-6 flex items-center justify-end space-x-4">
-                <a href="{{ route('clients.index') }}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
-                    Annuler
-                </a>
-                <button type="submit" class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors">
-                    Mettre à jour
+            <div class="mt-6 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-end">
+                <a href="{{ route('clients.index') }}" class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600">{{ __('Annuler') }}</a>
+                <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
+                    {{ __('Mettre à jour') }}
                 </button>
             </div>
         </form>
-    </div>
+    </section>
 </div>
 @endsection

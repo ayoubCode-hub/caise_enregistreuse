@@ -6,13 +6,13 @@
 <div class="mx-auto max-w-[1480px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
     <header class="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
-            <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Gestion de la plateforme</p>
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">{{ __('Gestion de la plateforme') }}</p>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ $filterDetails['title'] }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">{{ $filterDetails['description'] }}</p>
         </div>
         <a href="{{ route('admin.organizations.create') }}" class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
             <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/></svg>
-            Nouvelle organisation
+            {{ __('Nouvelle organisation') }}
         </a>
     </header>
 
@@ -33,7 +33,7 @@
     {{-- Onglets de filtrage rapide --}}
     <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
         <a href="{{ route('admin.organizations.index', ['filter' => 'all']) }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition {{ $filter === 'all' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-            Toutes
+            {{ __('Toutes') }}
         </a>
         <a href="{{ route('admin.organizations.index', ['filter' => 'pending']) }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition {{ $filter === 'pending' ? 'bg-amber-500 text-white shadow-sm' : 'bg-amber-50 text-amber-800 hover:bg-amber-100' }}">
             En attente de validation
@@ -42,10 +42,10 @@
             @endif
         </a>
         <a href="{{ route('admin.organizations.index', ['filter' => 'trial']) }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition {{ $filter === 'trial' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-            Essais gratuits
+            {{ __('Essais gratuits') }}
         </a>
         <a href="{{ route('admin.organizations.index', ['filter' => 'expiring']) }}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition {{ $filter === 'expiring' ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' }}">
-            Expirant bientôt
+            {{ __('Expirant bientôt') }}
         </a>
     </div>
 
@@ -55,19 +55,19 @@
                 <h2 id="organizations-list-heading" class="text-base font-bold text-slate-900">{{ $filterDetails['title'] }}</h2>
                 <p class="mt-1 text-sm text-slate-500">{{ number_format($organizations->total(), 0, ',', ' ') }} résultat(s) · 20 par page</p>
             </div>
-            <p class="text-xs font-medium text-slate-400">Triées des plus récentes aux plus anciennes</p>
+            <p class="text-xs font-medium text-slate-400">{{ __('Triées des plus récentes aux plus anciennes') }}</p>
         </div>
 
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50/80">
                     <tr>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Organisation</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">E-mail</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Formule</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Statut</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Utilisateurs</th>
-                        <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Actions</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Organisation') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('E-mail') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Formule') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Statut') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Utilisateurs') }}</th>
+                        <th scope="col" class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -97,7 +97,7 @@
                                         <span class="block text-sm font-semibold text-slate-800">{{ $organization->name }}</span>
                                         <span class="mt-0.5 block text-xs text-slate-400">{{ $organization->slug }}</span>
                                         @if($organization->status === 'pending')
-                                            <span class="mt-1 inline-block text-[11px] font-medium text-amber-700">En attente d'approbation</span>
+                                            <span class="mt-1 inline-block text-[11px] font-medium text-amber-700">{{ __('En attente d\'approbation') }}</span>
                                         @endif
                                     </div>
                                 </div>
@@ -123,30 +123,30 @@
                                             @csrf
                                             <button type="submit" class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-emerald-700">
                                                 <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="m5 12 4 4L19 6"/></svg>
-                                                Valider
+                                                {{ __('Valider') }}
                                             </button>
                                         </form>
                                         <form action="{{ route('admin.organizations.reject', $organization) }}" method="POST" class="inline" onsubmit="return confirm('Rejeter cette demande d\'organisation ?')">
                                             @csrf
-                                            <button type="submit" class="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">Refuser</button>
+                                            <button type="submit" class="rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50">{{ __('Refuser') }}</button>
                                         </form>
                                     @endif
-                                    <a href="{{ route('admin.organizations.show', $organization) }}" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">Voir</a>
-                                    <a href="{{ route('admin.organizations.edit', $organization) }}" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600">Modifier</a>
+                                    <a href="{{ route('admin.organizations.show', $organization) }}" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">{{ __('Voir') }}</a>
+                                    <a href="{{ route('admin.organizations.edit', $organization) }}" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-50 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600">{{ __('Modifier') }}</a>
                                     <form action="{{ route('admin.organizations.destroy', $organization) }}" method="POST" class="inline" onsubmit="return confirm('Supprimer définitivement cette organisation et toutes ses données, même si son abonnement est actif ? Cette action est irréversible.')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">Supprimer</button>
+                                        <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">{{ __('Supprimer') }}</button>
                                     </form>
                                     @if($organization->status === 'active')
                                         <form action="{{ route('admin.organizations.suspend', $organization) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">Suspendre</button>
+                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">{{ __('Suspendre') }}</button>
                                         </form>
                                     @elseif($organization->status === 'suspended')
                                         <form action="{{ route('admin.organizations.activate', $organization) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">Activer</button>
+                                            <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-600">{{ __('Activer') }}</button>
                                         </form>
                                     @endif
                                 </div>
@@ -158,9 +158,9 @@
                                 <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                     <svg aria-hidden="true" class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4"/></svg>
                                 </span>
-                                <p class="text-sm font-semibold text-slate-800">Aucune organisation pour le moment</p>
-                                <p class="mt-1 text-sm text-slate-500">Créez un espace client pour le voir apparaître ici.</p>
-                                <a href="{{ route('admin.organizations.create') }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">Créer une organisation</a>
+                                <p class="text-sm font-semibold text-slate-800">{{ __('Aucune organisation pour le moment') }}</p>
+                                <p class="mt-1 text-sm text-slate-500">{{ __('Créez un espace client pour le voir apparaître ici.') }}</p>
+                                <a href="{{ route('admin.organizations.create') }}" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800">{{ __('Créer une organisation') }}</a>
                             </td>
                         </tr>
                     @endforelse

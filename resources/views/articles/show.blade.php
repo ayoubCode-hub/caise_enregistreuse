@@ -16,10 +16,10 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span>Modifier</span>
+                        <span>{{ __('Modifier') }}</span>
                     </a>
                     <a href="{{ route('articles.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-medium transition-colors">
-                        Retour
+                        {{ __('Retour') }}
                     </a>
                 </div>
             </div>
@@ -43,72 +43,72 @@
                 <!-- Informations -->
                 <div class="space-y-4">
                     <div>
-                        <p class="text-sm text-gray-500">Description</p>
+                        <p class="text-sm text-gray-500">{{ __('Description') }}</p>
                         <p class="text-gray-800">{{ $article->description ?? 'Non renseignée' }}</p>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-gray-500">Catégorie</p>
+                            <p class="text-sm text-gray-500">{{ __('Catégorie') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->categorie ?? 'Non définie' }}</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500">Code-barres</p>
+                            <p class="text-sm text-gray-500">{{ __('Code-barres') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->code_barre ?? 'Non défini' }}</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-gray-500">Prix de vente</p>
+                            <p class="text-sm text-gray-500">{{ __('Prix de vente') }}</p>
                             <p class="text-2xl font-bold text-blue-600">{{ number_format($article->prix, 2) }} DH</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500">Prix d'achat</p>
+                            <p class="text-sm text-gray-500">{{ __('Prix d\'achat') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->prix_achat ? number_format($article->prix_achat, 2) . ' DH' : 'Non défini' }}</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-gray-500">Taux TVA</p>
+                            <p class="text-sm text-gray-500">{{ __('Taux TVA') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->taux_tva }}%</p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500">Marge</p>
+                            <p class="text-sm text-gray-500">{{ __('Marge') }}</p>
                             <p class="text-gray-800 font-medium">{{ number_format($article->marge, 2) }} DH ({{ number_format($article->taux_marge, 1) }}%)</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm text-gray-500">Stock actuel</p>
+                            <p class="text-sm text-gray-500">{{ __('Stock actuel') }}</p>
                             <p class="text-2xl font-bold {{ $article->quantite_stock > $article->stock_minimum ? 'text-green-600' : ($article->quantite_stock > 0 ? 'text-yellow-600' : 'text-red-600') }}">
                                 {{ $article->quantite_stock }}
                             </p>
                         </div>
                         <div>
-                            <p class="text-sm text-gray-500">Stock minimum</p>
+                            <p class="text-sm text-gray-500">{{ __('Stock minimum') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->stock_minimum }}</p>
                         </div>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Statut</p>
+                        <p class="text-sm text-gray-500">{{ __('Statut') }}</p>
                         @if($article->is_actif)
                             <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                Actif
+                                {{ __('Actif') }}
                             </span>
                         @else
                             <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                Inactif
+                                {{ __('Inactif') }}
                             </span>
                         @endif
                     </div>
 
                     @if($article->fournisseur)
                         <div>
-                            <p class="text-sm text-gray-500">Fournisseur</p>
+                            <p class="text-sm text-gray-500">{{ __('Fournisseur') }}</p>
                             <p class="text-gray-800 font-medium">{{ $article->fournisseur->nom }}</p>
                         </div>
                     @endif

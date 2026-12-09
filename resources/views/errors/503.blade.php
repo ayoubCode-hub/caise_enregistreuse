@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Maintenance en cours — Caisse Enregistreuse</title>
+    <title>{{ __('Maintenance en cours — Caisse Enregistreuse') }}</title>
     <style>
         body {
             margin: 0;
@@ -49,11 +49,10 @@
 </head>
 <body>
     <div class="card">
-        <span class="badge">Maintenance planifiée</span>
-        <h1>Mise à jour en cours</h1>
+        <span class="badge">{{ __('Maintenance planifiée') }}</span>
+        <h1>{{ __('Mise à jour en cours') }}</h1>
         <p>
-            L'application est temporairement indisponible pendant le déploiement d'une mise à jour.
-            Cette page se rechargera automatiquement dans quelques instants.
+            {{ __('L\'application est temporairement indisponible pendant le déploiement d\'une mise à jour. Cette page se rechargera automatiquement dans quelques instants.') }}
         </p>
     </div>
 </body>

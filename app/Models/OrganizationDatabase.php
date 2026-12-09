@@ -66,7 +66,15 @@ class OrganizationDatabase extends Model
             throw new \InvalidArgumentException('La configuration de la base de données du tenant est invalide.');
         }
 
-        $baseConnection = config('database.connections.'.config('database.central'));
+        // Utilise la connexion « tenant » (TENANT_DB_*) si elle est configurée,
+        // sinon la connexion centrale (comportement historique).
+        // Les identifiants stockés sur l'enregistrement sont ignorés volontairement :
+        // ils ne sont pas fiables et ne doivent jamais primer sur la configuration.
+        if (config('database.connections.tenant.username')) {
+            $baseConnection = config('database.connections.tenant');
+        } else {
+            $baseConnection = config('database.connections.'.config('database.central'));
+        }
 
         if (! is_array($baseConnection) || ($baseConnection['driver'] ?? null) !== 'mysql') {
             throw new \RuntimeException('La connexion centrale doit utiliser MySQL pour provisionner les bases tenants.');

@@ -10,7 +10,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-                <p class="text-sm font-medium text-blue-600">Commande #{{ $commande->numero_commande }}</p>
+                <p class="text-sm font-medium text-blue-600">{{ __('Commande #') }}{{ $commande->numero_commande }}</p>
                 <h2 class="text-2xl font-bold text-gray-900 mt-1">
                     {{ $commande->fournisseur->nom }}
                 </h2>
@@ -20,22 +20,22 @@
                 @switch($commande->statut)
                     @case('en_attente')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-yellow-100 text-yellow-800">
-                            En attente
+                            {{ __('En attente') }}
                         </span>
                         @break
                     @case('confirmee')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 text-blue-800">
-                            Confirmée
+                            {{ __('Confirmée') }}
                         </span>
                         @break
                     @case('recue')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-green-100 text-green-800">
-                            Reçue
+                            {{ __('Reçue') }}
                         </span>
                         @break
                     @case('annulee')
                         <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold bg-red-100 text-red-800">
-                            Annulée
+                            {{ __('Annulée') }}
                         </span>
                         @break
                 @endswitch
@@ -44,7 +44,7 @@
                     <form method="POST" action="{{ route('commandes.confirmer', $commande) }}" class="inline">
                         @csrf
                         <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                            Confirmer
+                            {{ __('Confirmer') }}
                         </button>
                     </form>
                 @endif
@@ -53,7 +53,7 @@
                     <form method="POST" action="{{ route('commandes.recevoir', $commande) }}" class="inline">
                         @csrf
                         <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                            Recevoir
+                            {{ __('Recevoir') }}
                         </button>
                     </form>
                 @endif
@@ -62,7 +62,7 @@
                     <form method="POST" action="{{ route('commandes.annuler', $commande) }}" class="inline">
                         @csrf
                         <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                            Annuler
+                            {{ __('Annuler') }}
                         </button>
                     </form>
                 @endif
@@ -72,34 +72,34 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <p class="text-sm text-gray-500">Date de commande</p>
+            <p class="text-sm text-gray-500">{{ __('Date de commande') }}</p>
             <p class="mt-2 text-xl font-bold text-gray-900">
                 {{ $commande->date_commande ? $commande->date_commande->format('d/m/Y') : '-' }}
             </p>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <p class="text-sm text-gray-500">Réception prévue</p>
+            <p class="text-sm text-gray-500">{{ __('Réception prévue') }}</p>
             <p class="mt-2 text-xl font-bold text-gray-900">
                 {{ $commande->date_reception_prevue ? $commande->date_reception_prevue->format('d/m/Y') : '-' }}
             </p>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <p class="text-sm text-gray-500">Réception réelle</p>
+            <p class="text-sm text-gray-500">{{ __('Réception réelle') }}</p>
             <p class="mt-2 text-xl font-bold text-gray-900">
                 {{ $commande->date_reception ? $commande->date_reception->format('d/m/Y') : '-' }}
             </p>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-5">
-            <p class="text-sm text-gray-500">Montant total</p>
+            <p class="text-sm text-gray-500">{{ __('Montant total') }}</p>
             <p class="mt-2 text-xl font-bold text-gray-900">{{ number_format($commande->montant_total, 2) }} DH</p>
         </div>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-        <h3 class="text-lg font-semibold text-gray-900 mb-4">Notes</h3>
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">{{ __('Notes') }}</h3>
         <div class="rounded-lg bg-gray-50 p-4 text-gray-700 min-h-20">
             {{ $commande->notes ?: 'Aucune note pour cette commande.' }}
         </div>
@@ -107,8 +107,8 @@
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
         <div class="flex items-center justify-between mb-4">
-            <h3 class="text-lg font-semibold text-gray-900">Articles commandés</h3>
-            <a href="{{ route('commandes.index') }}" class="text-sm text-blue-600 hover:text-blue-800">Retour à la liste</a>
+            <h3 class="text-lg font-semibold text-gray-900">{{ __('Articles commandés') }}</h3>
+            <a href="{{ route('commandes.index') }}" class="text-sm text-blue-600 hover:text-blue-800">{{ __('Retour à la liste') }}</a>
         </div>
 
         @if($commande->commandeArticles && $commande->commandeArticles->isNotEmpty())
@@ -116,11 +116,11 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Article</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantité commandée</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quantité reçue</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Prix unitaire</th>
-                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Total</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Article') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Quantité commandée') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Quantité reçue') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Prix unitaire') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Total') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-200">
@@ -138,7 +138,7 @@
             </div>
         @else
             <div class="text-center py-8 text-gray-500">
-                Aucun article dans cette commande.
+                {{ __('Aucun article dans cette commande.') }}
             </div>
         @endif
     </div>

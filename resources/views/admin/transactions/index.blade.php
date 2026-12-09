@@ -6,15 +6,15 @@
 <div class="mx-auto max-w-[1480px] space-y-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-9">
     <header class="flex flex-col gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-8">
         <div>
-            <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">Plateforme SaaS</p>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Paiements &amp; Transactions des Organisations</h1>
+            <p class="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-blue-700">{{ __('Plateforme SaaS') }}</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ __('Paiements & Transactions des Organisations') }}</h1>
             <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                Suivi financier de tous les abonnements. Pour Cash Plus, vérifiez le versement sur le compte avant de confirmer le montant reçu : cette confirmation active l’abonnement.
+                {{ __('Suivi financier de tous les abonnements. Pour Cash Plus, vérifiez le versement sur le compte avant de confirmer le montant reçu : cette confirmation active l’abonnement.') }}
             </p>
         </div>
         <div class="flex items-center gap-3">
             <div class="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-3 text-right">
-                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Revenus Cumulés</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800">{{ __('Revenus Cumulés') }}</p>
                 <p class="text-2xl font-black text-emerald-700">{{ number_format($totalRevenue, 2, ',', ' ') }} <span class="text-sm font-semibold">MAD</span></p>
             </div>
         </div>
@@ -37,27 +37,27 @@
     <section aria-labelledby="transactions-list-heading" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div class="flex flex-col gap-4 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-end sm:justify-between sm:px-6">
             <div>
-                <h2 id="transactions-list-heading" class="text-base font-bold text-slate-900">Journal des opérations financières</h2>
+                <h2 id="transactions-list-heading" class="text-base font-bold text-slate-900">{{ __('Journal des opérations financières') }}</h2>
                 <p class="mt-1 text-sm text-slate-500">{{ number_format($payments->total(), 0, ',', ' ') }} transaction(s) enregistrée(s)</p>
             </div>
 
             <form method="GET" action="{{ route('admin.transactions.index') }}" class="flex flex-wrap items-center gap-2">
-                <input type="search" name="q" value="{{ $search }}" placeholder="Réf, organisation..." class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                <input type="search" name="q" value="{{ $search }}" placeholder="{{ __('Réf, organisation...') }}" class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
 
                 <select name="plan" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none">
-                    <option value="">Tous les plans</option>
-                    <option value="starter" @selected($planFilter === 'starter')>Starter</option>
-                    <option value="pro" @selected($planFilter === 'pro')>Pro</option>
-                    <option value="enterprise" @selected($planFilter === 'enterprise')>Enterprise</option>
+                    <option value="">{{ __('Tous les plans') }}</option>
+                    <option value="starter" @selected($planFilter === 'starter')>{{ __('Starter') }}</option>
+                    <option value="pro" @selected($planFilter === 'pro')>{{ __('Pro') }}</option>
+                    <option value="enterprise" @selected($planFilter === 'enterprise')>{{ __('Enterprise') }}</option>
                 </select>
 
                 <select name="payment_method" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none">
-                    <option value="">Tout mode de règlement</option>
+                    <option value="">{{ __('Tout mode de règlement') }}</option>
                     <option value="cash_plus" @selected($methodFilter === 'cash_plus')>Cash Plus</option>
-                    <option value="especes" @selected($methodFilter === 'especes')>Espèces</option>
+                    <option value="especes" @selected($methodFilter === 'especes')>{{ __('Espèces') }}</option>
                 </select>
 
-                <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">Filtrer</button>
+                <button type="submit" class="rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700">{{ __('Filtrer') }}</button>
             </form>
         </div>
 
@@ -65,15 +65,15 @@
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50/80">
                     <tr>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Référence</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Date</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Organisation</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Formule</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Période</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Montant</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Mode</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Statut</th>
-                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">Vérification</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Référence') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Date') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Organisation') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Formule') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Période') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Montant') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Mode') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Statut') }}</th>
+                        <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">{{ __('Vérification') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -103,15 +103,15 @@
                                     <form action="{{ route('admin.transactions.confirm-cash-plus', $payment->id) }}" method="POST" class="space-y-2">
                                         @csrf
                                         <label class="block text-[11px] font-semibold text-slate-600">
-                                            Montant reçu (MAD)
+                                            {{ __('Montant reçu (MAD)') }}
                                             <input type="number" name="amount_received" min="0.01" step="0.01" value="{{ number_format((float) $payment->amount, 2, '.', '') }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs">
                                         </label>
                                         <label class="flex items-start gap-2 text-[11px] text-slate-600">
                                             <input type="checkbox" name="account_verified" value="1" required class="mt-0.5 rounded border-slate-300">
-                                            Montant vérifié sur le compte Cash Plus
+                                            {{ __('Montant vérifié sur le compte Cash Plus') }}
                                         </label>
                                         <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-800">
-                                            Confirmer la réception
+                                            {{ __('Confirmer la réception') }}
                                         </button>
                                     </form>
                                 @elseif($payment->status === 'completed' && $payment->amount_received !== null)
@@ -129,7 +129,7 @@
                     @empty
                         <tr>
                             <td colspan="9" class="px-6 py-8 text-center text-sm text-slate-500">
-                                Aucune transaction trouvée.
+                                {{ __('Aucune transaction trouvée.') }}
                             </td>
                         </tr>
                     @endforelse

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Cahier des Charges — Système de Caisse Enregistreuse SaaS</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #1a1a1a; }
+  .cover { page-break-after: always; text-align: center; padding-top: 60mm; }
+  .cover h1 { font-size: 28pt; color: #0b3d6e; margin-bottom: 4mm; }
+  .cover h2 { font-size: 15pt; color: #444; font-weight: normal; margin-top: 2mm; }
+  .cover .meta { margin-top: 30mm; font-size: 11pt; color: #666; }
+  h1 { font-size: 17pt; color: #0b3d6e; border-bottom: 2px solid #0b3d6e; padding-bottom: 3px; margin-top: 0; }
+  h2 { font-size: 13.5pt; color: #0b3d6e; margin-top: 8mm; }
+  h3 { font-size: 11.5pt; color: #123; margin-top: 5mm; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 10pt; }
+  th, td { border: 1px solid #bbb; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #e8eef5; }
+  ul, ol { margin: 2mm 0; padding-left: 6mm; }
+  li { margin-bottom: 1.2mm; }
+  code { background: #f2f2f2; padding: 0 3px; font-size: 9.5pt; }
+  .note { background: #fff8e1; border-left: 4px solid #f0c020; padding: 3mm 4mm; margin: 3mm 0; }
+  .toc td { border: none; border-bottom: 1px dotted #999; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>Cahier des Charges</h1>
+  <h2>Application de Caisse Enregistreuse — SaaS Multi-Tenant</h2>
+  <div class="meta">
+    Document de spécification fonctionnelle et technique<br>
+    Version 1.0 — Décembre 2026
+  </div>
+</div>
+
+<h1>1. Présentation du projet</h1>
+<h2>1.1 Objet</h2>
+<p>Le présent document décrit les fonctionnalités, les règles métier, l'architecture et les contraintes du système de caisse enregistreuse. Il constitue la référence pour la conception, le développement, les tests et la recette de l'application.</p>
+<h2>1.2 Contexte</h2>
+<p>L'application est une solution SaaS de gestion de caisse destinée aux commerces et points de vente. Elle permet la gestion complète des ventes, des articles et stocks, des clients et de la fidélité, des fournisseurs et des commandes d'approvisionnement, des sessions de caisse et de la facturation, le tout sous un modèle multi-tenant où chaque organisation cliente dispose de ses propres données strictement isolées.</p>
+<h2>1.3 Acteurs du système</h2>
+<table>
+  <tr><th>Acteur</th><th>Description</th><th>Périmètre</th></tr>
+  <tr><td><b>Super-Administrateur</b></td><td>Équipe éditrice de la plateforme SaaS</td><td>Gestion des organisations, abonnements, transactions, comptes système et utilisateurs globaux</td></tr>
+  <tr><td><b>Administrateur (Tenant)</b></td><td>Propriétaire / gérant de l'organisation cliente</td><td>Accès complet à toutes les fonctionnalités de son organisation, gestion des utilisateurs, abonnement</td></tr>
+  <tr><td><b>Gérant</b></td><td>Responsable d'exploitation</td><td>Gestion des articles, stocks, clients, fournisseurs, commandes, factures et rapports (pas de gestion des utilisateurs ni abonnement)</td></tr>
+  <tr><td><b>Caissier</b></td><td>Opérateur de caisse</td><td>Opérations de caisse (ventes, retours, paniers suspendus) et accès à ses propres sessions de caisse</td></tr>
+</table>
+
+<h1>2. Architecture et multi-tenancy</h1>
+<h2>2.1 Architecture générale</h2>
+<ul>
+  <li>Application web développée avec <b>Laravel (PHP 8.2+)</b>, interface Blade, assets compilés avec Vite.</li>
+  <li>Base de données centrale MySQL/MariaDB pour l'authentification, les organisations, les plans d'abonnement et les métadonnées de la plateforme.</li>
+  <li><b>Isolation par base de données</b> : chaque organisation possède sa propre base physique (<code>caisse_tenant_&lt;slug&gt;</code>) contenant toutes ses données métier.</li>
+  <li>Deux ensembles de migrations : migrations centrales (<code>database/migrations</code>) et migrations tenant (<code>database/migrations/tenant</code>).</li>
+</ul>
+<h2>2.2 Identification du tenant</h2>
+<ul>
+  <li>Connexion utilisateur via email/mot de passe sur la base centrale ; l'application retrouve l'organisation puis bascule la connexion sur la base du tenant (middleware <code>SetTenantDatabase</code>).</li>
+  <li>Support des sous-domaines via wildcard DNS (<code>magasin.domaine.com</code>) et accès par slug dans l'URL.</li>
+</ul>
+<h2>2.3 Cycle de vie d'une organisation</h2>
+<ul>
+  <li>Inscription en ligne par un prospect : création d'une demande d'organisation au statut <b>en attente</b>.</li>
+  <li>Notifications par email : accusé de réception, approbation ou rejet par le super-admin.</li>
+  <li>Création de la base tenant, exécution des migrations, copie des comptes de l'organisation dans la base tenant.</li>
+  <li>Commandes artisan : <code>tenant:create</code>, <code>tenant:list</code>, <code>tenant:provision</code>, <code>tenant:migrate</code>.</li>
+  <li>Actions super-admin sur une organisation : activation, suspension, approbation, rejet, renouvellement d'abonnement.</li>
+</ul>
+
+<h1>3. Authentification et comptes</h1>
+<ul>
+  <li>Page d'accueil de présentation, page de choix d'espace (espace client / espace supervision).</li>
+  <li>Connexion caissier/client et connexion superviseur séparées ; limitation du nombre de tentatives (throttle).</li>
+  <li>Inscription d'organisation en ligne avec validation.</li>
+  <li>Changement de mot de passe obligatoire à la première connexion (<code>must_change_password</code>).</li>
+  <li>Déconnexion, vérification du statut du compte (<code>EnsureAccountIsActive</code>).</li>
+  <li>Journal d'audit (<code>audit_logs</code>) enregistrant les actions sensibles (annulations, retours, confirmations de commande, etc.) avec utilisateur, ancien/nouvelle valeur et motif.</li>
+</ul>
+
+<h1>4. Gestion des articles et du stock</h1>
+<h2>4.1 Articles</h2>
+<ul>
+  <li>CRUD complet des articles : nom, code-barres (obligatoire), prix de vente, quantité en stock, seuil d'alerte, image, fournisseur, catégorie.</li>
+  <li>Recherche rapide d'articles pour la caisse (par code-barres, nom, référence) via AJAX.</li>
+  <li>Catégories gérables (création par l'admin/gérant).</li>
+</ul>
+<h2>4.2 Stock</h2>
+<ul>
+  <li>Décrémentation automatique du stock lors des ventes.</li>
+  <li>Remise en stock lors des retours d'articles.</li>
+  <li>Augmentation du stock à la réception d'une commande fournisseur.</li>
+  <li>Rapport « stock faible » listant les articles sous leur seuil d'alerte.</li>
+  <li>Alerte / blocage de vente si stock insuffisant (vérifié à la caisse).</li>
+</ul>
+
+<h1>5. Clients et programme de fidélité</h2>
+<ul>
+  <li>CRUD clients : identité, coordonnées.</li>
+  <li>Recherche rapide client pour l'application d'une facture.</li>
+  <li><b>Points de fidélité</b> : 1 point pour chaque 100 DH nets d'achat ; attribution automatique et unique à la première validation d'une facture payée (champ <code>loyalty_points_awarded_at</code> empêche le double comptage).</li>
+  <li>Ajout / déduction manuelle de points par l'admin ou le gérant.</li>
+  <li><b>Crédit client</b> : solde de crédit gérable manuellement (ajout / déduction) — permet la vente à crédit.</li>
+  <li>Vente au comptant (<code>cash</code>) ou à crédit (<code>credit</code>) avec suivi du montant payé et du statut de la facture.</li>
+  <li>Rapport « clients fidèles » (top clients par points / achats).</li>
+</ul>
+
+<h1>6. Fournisseurs et commandes d'approvisionnement</h2>
+<ul>
+  <li>CRUD fournisseurs avec recherche rapide.</li>
+  <li>CRUD commandes fournisseur avec lignes d'articles (quantités, prix d'achat).</li>
+  <li>Cycle de vie d'une commande : <code>en_attente</code> → <code>confirmee</code> → <code>recue</code>, avec annulation possible hors états terminaux.</li>
+  <li>Actions : confirmer, recevoir (met à jour le stock et enregistre le coût d'achat sur les lignes de facture / snapshot <code>purchase_cost_snapshot</code>), annuler.</li>
+  <li>Seules les commandes en attente peuvent être modifiées ou supprimées.</li>
+</ul>
+
+<h1>7. Module de caisse (POS)</h1>
+<h2>7.1 Sessions de caisse</h2>
+<ul>
+  <li>Ouverture / fermeture de sessions de caisse, éventuellement rattachées à un terminal physique (table <code>terminals</code>).</li>
+  <li>Mouvements de caisse (entrées / sorties) enregistrés dans <code>mouvement_caisses</code>.</li>
+  <li>Session courante unique par caissier ; session de remboursement dédiée requise pour les retours.</li>
+  <li>Rapport Z par session : ventes, encaissements par moyen de paiement, mouvements, écart de caisse.</li>
+  <li>Rapport de fin de journée.</li>
+</ul>
+<h2>7.2 Processus de vente</h2>
+<ul>
+  <li>Interface de caisse rapide : scan code-barres / recherche article, gestion du panier.</li>
+  <li>Remise par ligne : montant ou pourcentage, plafonnée au prix de la ligne.</li>
+  <li>Remise globale : montant ou pourcentage sur le sous-total, plafonnée au montant facturé.</li>
+  <li>Client optionnel ; points de fidélité calculés sur le montant net.</li>
+  <li>Modes de vente : comptant (<code>cash</code>) ou crédit (<code>credit</code>).</li>
+  <li>Paiement multi-moyens : <b>espèces, carte, chèque</b> (montants saisis séparément).</li>
+  <li>Règle : une facture n'est <b>payée</b> que lorsque la somme des montants payés couvre le montant net ; sinon elle reste <code>en_attente</code> (paiement partiel suivi).</li>
+  <li>Calcul et affichage de la monnaie rendue pour les espèces.</li>
+  <li>Génération du ticket de caisse imprimable (vue dédiée <code>ticket</code>).</li>
+</ul>
+<h2>7.3 Paniers suspendus</h2>
+<ul>
+  <li>Sauvegarde d'une vente en cours sous forme de facture <code>en_attente</code> (panier suspendu).</li>
+  <li>Liste des paniers suspendus, reprise et finalisation ultérieure.</li>
+</ul>
+<h2>7.4 Annulations et retours</h2>
+<ul>
+  <li><b>Annulation de facture</b> : uniquement avant paiement complet ; motif obligatoire ; tracée dans l'audit.</li>
+  <li><b>Retour d'article</b> : uniquement sur facture payée, une seule fois par ligne ; motif obligatoire.</li>
+  <li>Effets du retour : remboursement <b>au prorata</b> ventilé par moyen de paiement d'origine (espèces / carte / chèque), remise en stock de la quantité, retrait des points de fidélité correspondants.</li>
+  <li>Le remboursement est imputé sur la session de caisse ouverte au moment du retour.</li>
+  <li>Conservation de l'historique : les factures payées ne sont jamais supprimées.</li>
+</ul>
+
+<h1>8. Facturation</h1>
+<ul>
+  <li>CRUD des factures par l'admin/gérant : création manuelle avec lignes d'articles, remise, client.</li>
+  <li>Marquage manuel « payée » (<code>mark-as-paid</code>) avec calcul du montant payé.</li>
+  <li>Liste et détail des factures : totaux HT/TVA/remise/montant net, statut (<code>en_attente</code>, <code>payee</code>, <code>annulee</code>), montants remboursés par ligne.</li>
+  <li>Impression du ticket et consultation des factures.</li>
+</ul>
+
+<h1>9. Rapports et tableaux de bord</h1>
+<h2>9.1 Dashboard</h2>
+<ul>
+  <li>Indicateurs clés : chiffre d'affaires, nombre de ventes, articles en stock faible, sessions de caisse, activité récente.</li>
+</ul>
+<h2>9.2 Rapports disponibles (admin / gérant)</h2>
+<table>
+  <tr><th>Rapport</th><th>Contenu</th></tr>
+  <tr><td>Ventes journalières</td><td>Chiffre d'affaires et volumes par jour</td></tr>
+  <tr><td>Ventes hebdomadaires</td><td>Évolution sur la semaine</td></tr>
+  <tr><td>Ventes mensuelles</td><td>Évolution sur le mois / période</td></tr>
+  <tr><td>Produits populaires</td><td>Articles les plus vendus (classement)</td></tr>
+  <tr><td>Produits moins vendus</td><td>Articles dormants / faible rotation</td></tr>
+  <tr><td>Marges et bénéfices</td><td>Analyse marge brute à partir du coût d'achat enregistré</td></tr>
+  <tr><td>Rapport de période</td><td>Requête libre sur une plage de dates</td></tr>
+  <tr><td>Ventes par caissier</td><td>Performance et volumes par opérateur de caisse</td></tr>
+  <tr><td>Ventes par heure</td><td>Répartition horaire des ventes</td></tr>
+  <tr><td>Clients fidèles</td><td>Classement clients par points de fidélité / achats</td></tr>
+  <tr><td>Stock faible</td><td>Articles sous le seuil d'alerte</td></tr>
+  <tr><td>Rapport Z / fin de journée</td><td>Détail d'une session : ventes, encaissements, mouvements, écart</td></tr>
+</table>
+
+<h1>10. Abonnements et facturation SaaS</h1>
+<h2>10.1 Plans d'abonnement</h2>
+<table>
+  <tr><th>Plan</th><th>Prix (DHs/mois)</th><th>Utilisateurs max</th><th>Terminaux max</th><th>Durée trial</th></tr>
+  <tr><td>Trial</td><td>Gratuit</td><td>2</td><td>1</td><td>14 jours</td></tr>
+  <tr><td>Starter</td><td>290 DHs</td><td>2</td><td>1</td><td>—</td></tr>
+  <tr><td>Pro</td><td>690 DHs</td><td>5</td><td>3</td><td>—</td></tr>
+  <tr><td>Enterprise</td><td>1 490 DHs</td><td>Illimité</td><td>Illimité</td><td>—</td></tr>
+</table>
+<p>Tous les montants de la plateforme sont exprimés en dirhams marocains (DHs / MAD).</p>
+<h2>10.2 Cycle de paiement</h2>
+<ul>
+  <li>L'administrateur choisit une formule et une durée ; le montant total est calculé.</li>
+  <li>Création d'une demande de paiement en attente avec <b>référence interne imprimable</b> (page de référence dédiée) servant au rapprochement.</li>
+  <li>Paiement par <b>Cash Plus</b> ; la vérification du versement est manuelle par le super-admin jusqu'à l'intégration d'une API officielle.</li>
+  <li>Confirmation du montant reçu depuis le journal des transactions (<code>/admin/transactions</code>) ; l'abonnement et les quotas ne sont activés qu'après confirmation.</li>
+</ul>
+<h2>10.3 Contrôle des quotas</h2>
+<ul>
+  <li>Limitation du nombre d'utilisateurs actifs et de terminaux selon le plan.</li>
+  <li>Blocage de la création d'utilisateur au-delà du quota, avec message explicite.</li>
+  <li>Impossible de rétrograder vers un plan dont les quotas sont inférieurs à l'usage actuel (utilisateurs actifs) — message d'erreur explicite.</li>
+  <li>Vérification automatique de l'abonnement actif (middleware / page d'erreur 503 dédiée).</li>
+</ul>
+
+<h1>11. Gestion des utilisateurs (tenant)</h1>
+<ul>
+  <li>CRUD des comptes utilisateurs de l'organisation par l'administrateur.</li>
+  <li>Rôles : Administrateur, Gérant, Caissier — avec matrice de permissions par middleware.</li>
+  <li>Compte désactivable ; réinitialisation / changement de mot de passe.</li>
+</ul>
+
+<h1>12. Interface et accessibilité</h1>
+<ul>
+  <li>Interface en français, anglais et arabe avec <b>support RTL</b> ; sélecteur de langue persistant en session.</li>
+  <li>Layout dédié à la caisse (interface rapide type POS) distinct du back-office.</li>
+  <li>Layouts séparés : application tenant, administration super-admin, présentation publique.</li>
+  <li>Pagination des listes, recherche AJAX (articles, clients, fournisseurs, caisse).</li>
+</ul>
+
+<h1>13. Règles métier récapitulatives</h1>
+<table>
+  <tr><th>#</th><th>Règle</th></tr>
+  <tr><td>1</td><td>Une facture est « payée » uniquement si le total payé (espèces + carte + chèque) ≥ montant net.</td></tr>
+  <tr><td>2</td><td>Les montants sont en dirhams marocains (DH/MAD).</td></tr>
+  <tr><td>3</td><td>Points de fidélité : 1 point par 100 DH nets, attribués une seule fois par facture.</td></tr>
+  <tr><td>4</td><td>Les retours remboursent au prorata, remettent l'article en stock et retirent les points associés.</td></tr>
+  <tr><td>5</td><td>Les commandes fournisseur augmentent le stock à la réception.</td></tr>
+  <tr><td>6</td><td>Le coût d'achat est figé (snapshot) sur les lignes de facture pour le calcul des marges.</td></tr>
+  <tr><td>7</td><td>Aucune suppression des factures payées — historique conservé.</td></tr>
+  <tr><td>8</td><td>Remise manuelle gérant plafonnée à 500 DH.</td></tr>
+  <tr><td>9</td><td>Remises caisse plafonnées au montant de la ligne / de la facture.</td></tr>
+  <tr><td>10</td><td>Annulation de facture uniquement si non payée ; retour d'article uniquement si facture payée et ligne non déjà retournée.</td></tr>
+</table>
+<div class="note"><b>Note :</b> la règle « remise gérant plafonnée à 500 DH » est documentée dans le README ; le contrôle effectif est à vérifier dans le code lors de l'implémentation des remises sur factures manuelles.</div>
+
+<h1>14. Exigences non fonctionnelles</h1>
+<ul>
+  <li><b>Sécurité</b> : isolation physique des données par base de données ; contrôle d'accès par rôles (middlewares <code>IsSuperAdmin</code>, <code>EnsureAdministrator</code>, <code>EnsureManagerOrAdministrator</code>, <code>EnsureNotSuperAdmin</code>) ; journal d'audit ; limitation des tentatives de connexion ; mots de passe obligatoirement changés à la première connexion.</li>
+  <li><b>Intégrité</b> : transactions DB sur les opérations critiques (vente, retour, réception de commande) ; verrous (<code>lockForUpdate</code>) sur les mises à jour de quotas et soldes.</li>
+  <li><b>Disponibilité / maintenance</b> : migrations tenant applicables par organisation sans interruption ; commandes artisan de provisionnement.</li>
+  <li><b>Internationalisation</b> : fr / en / ar avec RTL.</li>
+  <li><b>Performance</b> : recherches instantanées à la caisse via endpoints AJAX dédiés ; index sur code-barres.</li>
+</ul>
+
+<h1>15. Contraintes techniques</h1>
+<ul>
+  <li>PHP ≥ 8.2, Laravel, MySQL/MariaDB obligatoire (création dynamique de bases).</li>
+  <li>Le compte MySQL de l'application doit disposer des droits CREATE/DROP DATABASE.</li>
+  <li>Node.js/npm pour le build des assets (Vite).</li>
+  <li>Configuration DNS wildcard et serveur web (Apache/Nginx) requise pour les sous-domaines.</li>
+  <li>Pas d'intégration de paiement automatisée : Cash Plus vérifié manuellement.</li>
+</ul>
+
+<h1>16. Hors périmètre / évolutions envisagées</h1>
+<ul>
+  <li>Intégration d'une API de paiement officielle (remplacer la vérification manuelle Cash Plus).</li>
+  <li>API REST pour applications mobiles.</li>
+  <li>Domaines personnalisés par organisation.</li>
+  <li>Backups automatiques par tenant et monitoring des ressources.</li>
+  <li>Notifications email transactionnelles (renouvellement, expiration d'abonnement).</li>
+</ul>
+
+</body>
+</html>

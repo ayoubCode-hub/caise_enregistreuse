@@ -6,17 +6,17 @@
 <div class="max-w-7xl mx-auto">
     <div class="bg-white rounded-xl shadow-md overflow-hidden">
         <div class="bg-gradient-to-r from-pink-500 to-rose-600 px-6 py-4">
-            <h2 class="text-xl font-bold text-white">❤️ Clients Fidèles</h2>
+            <h2 class="text-xl font-bold text-white">{{ __('❤️ Clients Fidèles') }}</h2>
         </div>
         <div class="p-6">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Achats</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nombre Factures</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dernier Achat</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Client') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Total Achats') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Nombre Factures') }}</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Dernier Achat') }}</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -36,7 +36,7 @@
 
             <div class="mt-6">
                 <a href="{{ route('rapports.index') }}" class="text-blue-600 hover:text-blue-800 font-medium">
-                    ← Retour aux rapports
+                    {{ __('← Retour aux rapports') }}
                 </a>
             </div>
         </div>

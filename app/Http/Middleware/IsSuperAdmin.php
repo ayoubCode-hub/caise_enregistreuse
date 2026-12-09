@@ -23,7 +23,7 @@ class IsSuperAdmin
         $user = auth()->user();
 
         if (! $user->isPlatformAdministrator()) {
-            abort(403, 'Accès non autorisé. Vous devez être un administrateur de la plateforme.');
+            abort(403, __('Accès non autorisé. Vous devez être un administrateur de la plateforme.'));
         }
 
         return $next($request);

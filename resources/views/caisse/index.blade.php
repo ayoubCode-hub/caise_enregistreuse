@@ -5,72 +5,76 @@
 @section('content')
 <div class="flex min-h-screen flex-col overflow-x-hidden lg:h-screen lg:flex-row lg:overflow-hidden">
     <!-- Left Panel - Products -->
-    <div class="flex min-w-0 flex-1 flex-col bg-gray-100 lg:min-h-0">
+    <div class="flex min-w-0 flex-1 flex-col bg-slate-50 lg:min-h-0">
         <!-- Top Bar -->
-        <div class="bg-white shadow-sm p-4 border-b">
-            <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+        <div class="border-b border-slate-200/80 bg-white/95 p-4 shadow-sm backdrop-blur">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                 <a href="{{ route('dashboard') }}" aria-label="{{ __('Dashboard') }}"
-                    class="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-3 font-medium text-gray-700 transition-colors hover:bg-gray-100 sm:w-auto">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:w-auto">
+                    <svg class="h-5 w-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                     </svg>
                     <span>{{ __('Dashboard') }}</span>
                 </a>
                 <div class="relative min-w-0 basis-full flex-1 sm:basis-0">
                     <input type="text" id="search-input" placeholder="{{ __('Scan barcode or search products... (F2)') }}"
-                        class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                        class="w-full rounded-xl border border-slate-200/80 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-blue-500/10"
                         autofocus>
-                    <svg class="absolute left-3 top-3.5 h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="absolute left-3.5 top-3.5 h-5 w-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
-                <button id="scanner-toggle" class="flex w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-3 font-medium text-white transition-colors hover:bg-indigo-700 sm:w-auto">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                    </svg>
+                <button id="scanner-toggle" class="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:w-auto">
+                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-white/15">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                        </svg>
+                    </span>
                     {{ __('Scanner') }} (F3)
                 </button>
                 @if($currentSession)
-                    <button onclick="openMouvementModal()" class="w-full shrink-0 rounded-lg bg-yellow-500 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-yellow-600 sm:w-auto">
+                    <button onclick="openMouvementModal()" class="w-full shrink-0 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800 shadow-sm transition hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-amber-500 sm:w-auto">
                         {{ __('Cash movement') }}
                     </button>
-                    <button id="open-cash-drawer" type="button" class="hidden w-full shrink-0 rounded-lg bg-slate-700 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-slate-800 sm:w-auto">
+                    <button id="open-cash-drawer" type="button" class="hidden w-full shrink-0 rounded-xl border border-slate-200 bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-600 sm:w-auto">
                         {{ __('Open cash drawer') }}
                     </button>
-                    <div class="w-full rounded-lg bg-green-100 px-3 py-2 text-center text-sm font-medium text-green-800 sm:w-auto" data-session-id="{{ $currentSession->id }}">
-                        🟢 {{ __('Register open (Terminal: :terminal)', ['terminal' => $currentSession->terminal->nom ?? 'N/A']) }}
+                    <div class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50 px-3 py-2.5 text-center text-sm font-semibold text-emerald-700 sm:w-auto" data-session-id="{{ $currentSession->id }}">
+                        <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                        {{ __('Register open (Terminal: :terminal)', ['terminal' => $currentSession->terminal->nom ?? 'N/A']) }}
                     </div>
                 @else
-                    <div class="w-full rounded-lg bg-red-100 px-3 py-2 text-center text-sm font-medium text-red-800 sm:w-auto">
-                        🔴 {{ __('Register closed') }}
+                    <div class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-rose-200/80 bg-rose-50 px-3 py-2.5 text-center text-sm font-semibold text-rose-700 sm:w-auto">
+                        <span class="h-2 w-2 rounded-full bg-rose-500"></span>
+                        {{ __('Register closed') }}
                     </div>
                 @endif
             </div>
 
             <!-- Scanner Container -->
-            <div id="scanner-container" class="hidden mt-4">
-                <div id="interactive" class="viewport relative w-full h-64 bg-black rounded-lg overflow-hidden"></div>
-                <button id="scanner-close" class="mt-2 text-red-600 hover:text-red-700 text-sm font-medium">
+            <div id="scanner-container" class="mt-4 hidden">
+                <div id="interactive" class="viewport relative h-64 w-full overflow-hidden rounded-2xl bg-slate-950 ring-1 ring-slate-200/80"></div>
+                <button id="scanner-close" class="mt-2 text-sm font-semibold text-rose-600 transition hover:text-rose-700">
                     {{ __('Close scanner') }} (ESC)
                 </button>
             </div>
 
             <!-- Search Results -->
-            <div id="search-results" class="hidden mt-4">
-                <h3 class="text-sm font-medium text-gray-700 mb-2">{{ __('Search results:') }}</h3>
+            <div id="search-results" class="mt-4 hidden">
+                <h3 class="mb-2 text-sm font-semibold text-slate-600">{{ __('Search results:') }}</h3>
                 <div id="results-container" class="space-y-2"></div>
             </div>
         </div>
 
         <!-- Categories -->
-        <div class="bg-white shadow-sm p-4 border-b">
+        <div class="border-b border-slate-200/80 bg-white px-4 py-3">
             <div class="flex flex-wrap gap-2">
-                <button class="category-btn px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors text-sm font-medium" data-category="all">
-                    📦 {{ __('All') }}
+                <button class="category-btn rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800" data-category="all">
+                    {{ __('All') }}
                 </button>
                 @foreach($categories as $category)
-                    <button class="category-btn px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition-colors text-sm font-medium" data-category="{{ $category->nom }}">
+                    <button class="category-btn rounded-xl border border-slate-200/80 bg-slate-50 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-300 hover:bg-white" data-category="{{ $category->nom }}">
                         {{ $category->nom }}
                     </button>
                 @endforeach
@@ -78,29 +82,31 @@
         </div>
 
         <!-- Products Grid -->
-        <div class="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
-            <div id="products-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+        <div class="min-h-0 flex-1 overflow-y-auto p-3 sm:p-5">
+            <div id="products-grid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-5">
                 @foreach($articles as $article)
-                    <div class="product-card bg-white rounded-xl shadow-sm hover:shadow-md transition-all cursor-pointer border-2 border-transparent hover:border-blue-500 p-4"
+                    <div class="product-card group cursor-pointer rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg hover:shadow-slate-200/60 {{ $article->quantite_stock <= 0 ? 'cursor-not-allowed opacity-50' : '' }}"
                         data-article-id="{{ $article->id }}"
                         data-article-name="{{ $article->nom }}"
                         data-article-price="{{ $article->prix }}"
                         data-article-stock="{{ $article->quantite_stock }}"
                         data-article-barcode="{{ $article->code_barre }}"
                         data-article-category="{{ $article->categorie ?? '' }}">
-                        <div class="aspect-square bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg mb-3 flex items-center justify-center">
+                        <div class="mb-3 flex aspect-square items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-slate-50 to-slate-100 ring-1 ring-inset ring-slate-100">
                             @if($article->image_url)
-                                <img src="{{ $article->image_url }}" alt="{{ $article->nom }}" referrerpolicy="no-referrer" class="w-full h-full object-cover rounded-lg">
+                                <img src="{{ $article->image_url }}" alt="{{ $article->nom }}" referrerpolicy="no-referrer" class="h-full w-full object-cover">
                             @else
-                                <svg class="w-16 h-16 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
-                                </svg>
+                                <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 ring-1 ring-inset ring-blue-100">
+                                    <svg class="h-7 w-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                                    </svg>
+                                </span>
                             @endif
                         </div>
-                        <h3 class="font-semibold text-gray-800 text-sm truncate mb-1">{{ $article->nom }}</h3>
-                        <div class="flex justify-between items-center">
-                            <p class="text-blue-600 font-bold text-lg">{{ number_format($article->prix, 2) }} DH</p>
-                            <span data-stock-display class="text-xs px-2 py-1 rounded-full {{ $article->quantite_stock > 10 ? 'bg-green-100 text-green-800' : ($article->quantite_stock > 0 ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800') }}">
+                        <h3 class="mb-1 truncate text-sm font-semibold tracking-tight text-slate-900">{{ $article->nom }}</h3>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-lg font-bold tracking-tight text-blue-700">{{ number_format($article->prix, 2) }} DH</p>
+                            <span data-stock-display class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $article->quantite_stock > 10 ? 'bg-emerald-50 text-emerald-700' : ($article->quantite_stock > 0 ? 'bg-amber-50 text-amber-800' : 'bg-rose-50 text-rose-700') }}">
                                 {{ $article->quantite_stock }}
                             </span>
                         </div>
@@ -111,106 +117,112 @@
     </div>
 
     <!-- Right Panel - Cart -->
-    <div class="flex w-full min-w-0 flex-col bg-white shadow-xl lg:w-96 lg:shrink-0 lg:min-h-0">
+    <div class="flex w-full min-w-0 flex-col border-l border-slate-200/80 bg-white shadow-xl shadow-slate-950/5 lg:w-[26rem] lg:shrink-0 lg:min-h-0">
         <!-- Cart Header -->
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4">
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <h2 class="text-lg font-bold">🛒 {{ __('Cart') }}</h2>
+        <div class="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-blue-950 to-indigo-900 px-4 py-5 text-white">
+            <div class="pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-blue-400/15 blur-2xl" aria-hidden="true"></div>
+            <div class="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <p class="mb-1 text-[10px] font-bold uppercase tracking-[0.18em] text-blue-200/80">{{ __('Cash register') }}</p>
+                    <h2 class="text-lg font-bold tracking-tight">{{ __('Cart') }}</h2>
+                </div>
                 <div class="grid grid-cols-2 gap-2 sm:flex">
-                    <button id="resume-hold" class="text-white hover:bg-white/20 px-3 py-1 rounded-lg text-sm transition-colors hidden">
-                        📂 {{ __('Resume') }} (F6)
+                    <button id="resume-hold" class="hidden rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/15">
+                        {{ __('Resume') }} (F6)
                     </button>
-                    <button id="clear-cart" class="text-white hover:bg-white/20 px-3 py-1 rounded-lg text-sm transition-colors">
-                        🗑️ {{ __('Clear') }} (F4)
+                    <button id="clear-cart" class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/15">
+                        {{ __('Clear') }} (F4)
                     </button>
-                    <button id="hold-cart" class="text-white hover:bg-white/20 px-3 py-1 rounded-lg text-sm transition-colors">
-                        ⏸️ {{ __('Hold') }} (F5)
+                    <button id="hold-cart" class="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-sm font-medium text-white backdrop-blur transition hover:bg-white/15">
+                        {{ __('Hold') }} (F5)
                     </button>
                 </div>
             </div>
         </div>
 
-        <div class="flex-1 overflow-y-auto">
+        <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <!-- Cart Items -->
-            <div id="cart-items" class="p-4 space-y-3">
-                <div class="text-center text-gray-400 py-12">
-                    <svg class="w-20 h-20 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                    </svg>
-                    <p class="text-lg">{{ __('Cart is empty') }}</p>
-                    <p class="text-sm">{{ __('Scan or click products') }}</p>
+            <div id="cart-items" class="space-y-3 p-4">
+                <div class="py-12 text-center text-slate-400">
+                    <span class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 text-slate-300 ring-1 ring-inset ring-slate-100">
+                        <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </span>
+                    <p class="text-base font-semibold text-slate-600">{{ __('Cart is empty') }}</p>
+                    <p class="mt-1 text-sm text-slate-400">{{ __('Scan or click products') }}</p>
                 </div>
             </div>
 
             <!-- Discount Section -->
-            <div class="border-t border-gray-200 p-4 space-y-3 bg-gray-50">
+            <div class="space-y-3 border-t border-slate-200/80 bg-slate-50/80 p-4">
                 <div class="flex gap-2">
                     <input type="number" id="discount-amount" placeholder="{{ __('Discount') }}" step="0.01" min="0"
-                        class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                    <select id="discount-type" class="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
+                        class="flex-1 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                    <select id="discount-type" class="rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
                         <option value="montant"> DH</option>
                         <option value="pourcentage">%</option>
                     </select>
-                    <button id="apply-discount" class="bg-orange-500 hover:bg-orange-600 text-white px-3 py-2 rounded-lg text-sm font-medium">
+                    <button id="apply-discount" class="rounded-xl bg-amber-500 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
                         {{ __('Apply') }}
                     </button>
                 </div>
             </div>
 
             <!-- Cart Summary -->
-            <div class="border-t border-gray-200 p-4 space-y-3 bg-gray-50">
-                <div class="flex justify-between text-gray-600">
+            <div class="space-y-3 border-t border-slate-200/80 bg-slate-50/80 p-4">
+                <div class="flex justify-between text-sm text-slate-500">
                     <span>{{ __('Subtotal') }}</span>
-                    <span id="subtotal" class="font-medium">0.00 DH</span>
+                    <span id="subtotal" class="font-semibold text-slate-800">0.00 DH</span>
                 </div>
-                <div class="flex justify-between text-gray-600">
+                <div class="flex justify-between text-sm text-slate-500">
                     <span>{{ __('Discount') }}</span>
-                    <span id="discount" class="font-medium text-orange-600">-0.00 DH</span>
+                    <span id="discount" class="font-semibold text-amber-600">-0.00 DH</span>
                 </div>
-                <div class="flex justify-between text-gray-600">
+                <div class="flex justify-between text-sm text-slate-500">
                     <span>{{ __('VAT') }}</span>
-                    <span id="tax" class="font-medium">0.00 DH</span>
+                    <span id="tax" class="font-semibold text-slate-800">0.00 DH</span>
                 </div>
                 <div class="hidden">
-                    <div class="flex justify-between text-2xl font-bold text-gray-800 pt-2 border-t">
+                    <div class="flex justify-between border-t border-slate-200 pt-2 text-2xl font-bold text-slate-900">
                         <span>{{ __('Net total') }}</span>
-                        <span id="total" class="text-blue-600">0.00 DH</span>
+                        <span id="total" class="text-blue-700">0.00 DH</span>
                     </div>
                 </div>
             </div>
 
             <!-- Customer Info -->
-            <div class="border-t border-gray-200 p-4 space-y-3">
+            <div class="space-y-3 border-t border-slate-200/80 p-4">
                 <div class="relative">
-                    <input type="search" id="client-search" placeholder="👤 {{ __('Search by name, email, phone or loyalty card...') }}"
+                    <input type="search" id="client-search" placeholder="{{ __('Search by name, email, phone or loyalty card...') }}"
                         autocomplete="off" aria-label="{{ __('Search for an existing customer') }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                    <div id="client-results" class="absolute top-full left-0 right-0 bg-white border rounded-lg shadow-lg mt-1 hidden z-10 max-h-48 overflow-y-auto"></div>
+                        class="w-full rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                    <div id="client-results" class="absolute left-0 right-0 top-full z-10 mt-1 hidden max-h-48 overflow-y-auto rounded-xl border border-slate-200/80 bg-white shadow-lg shadow-slate-200/60"></div>
                 </div>
                 <input type="text" id="client-nom" placeholder="{{ __('Customer name') }}" required
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <input type="email" id="client-email" placeholder="📧 Email" required
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <input type="tel" id="client-telephone" placeholder="📱 {{ __('Phone') }}" required
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm">
-                <label class="block text-sm font-medium text-gray-700">{{ __('Sale type') }}</label>
+                    class="w-full rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                <input type="email" id="client-email" placeholder="{{ __('Email') }}" required
+                    class="w-full rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                <input type="tel" id="client-telephone" placeholder="{{ __('Phone') }}" required
+                    class="w-full rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                <label class="block text-sm font-semibold text-slate-700">{{ __('Sale type') }}</label>
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" class="sale-mode-btn px-3 py-2 rounded-lg border-2 border-blue-500 bg-blue-50 text-blue-700 font-medium text-sm" data-mode="cash">
-                        💵 {{ __('Cash') }}
+                    <button type="button" class="sale-mode-btn rounded-xl border-2 border-blue-500 bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-700" data-mode="cash">
+                        {{ __('Cash') }}
                     </button>
-                    <button type="button" class="sale-mode-btn px-3 py-2 rounded-lg border-2 border-gray-300 hover:border-blue-500 text-gray-700 font-medium text-sm" data-mode="credit">
-                        🧾 {{ __('Customer credit') }}
+                    <button type="button" class="sale-mode-btn rounded-xl border-2 border-slate-200 px-3 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-400" data-mode="credit">
+                        {{ __('Customer credit') }}
                     </button>
                 </div>
-                <textarea id="notes" placeholder="📝 Notes" rows="2"
-                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none text-sm"></textarea>
+                <textarea id="notes" placeholder="{{ __('Notes') }}" rows="2"
+                    class="w-full resize-none rounded-xl border border-slate-200/80 bg-white px-4 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"></textarea>
             </div>
 
             <!-- Checkout Button -->
-            <div class="p-4 bg-white border-t">
-                <button id="checkout-btn" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700 text-white py-4 rounded-xl font-bold text-lg transition-all transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none shadow-lg">
+            <div class="sticky bottom-0 border-t border-slate-200/80 bg-white p-4">
+                <button id="checkout-btn" class="w-full rounded-xl bg-blue-700 py-4 text-lg font-bold text-white shadow-lg shadow-blue-950/15 transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:cursor-not-allowed disabled:opacity-50">
                     <span class="flex items-center justify-center gap-2">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         {{ __('Complete sale') }} (F9)
@@ -222,27 +234,27 @@
 </div>
 
 <!-- Success Modal -->
-<div id="success-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-    <div class="max-h-[90vh] w-full max-w-md transform overflow-y-auto rounded-2xl bg-white p-5 transition-all sm:mx-4 sm:p-8">
+<div id="success-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-[2px]">
+    <div class="max-h-[90vh] w-full max-w-md transform overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl shadow-slate-950/20 transition-all sm:mx-4 sm:p-8">
         <div class="text-center">
-            <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-100">
+                <svg class="h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                 </svg>
             </div>
-            <h3 class="text-2xl font-bold text-gray-800 mb-2">✅ {{ __('Sale completed!') }}</h3>
-            <p class="text-gray-600 mb-4">Facture #<span id="modal-facture-number" class="font-bold"></span></p>
-            <p class="text-3xl font-bold text-green-600 mb-6"><span id="modal-total"></span> DH</p>
-            <p id="modal-loyalty" class="mb-6 hidden rounded-lg bg-purple-50 px-4 py-3 text-sm font-medium text-purple-800"></p>
+            <h3 class="mb-2 text-2xl font-bold tracking-tight text-slate-900">{{ __('Sale completed!') }}</h3>
+            <p class="mb-4 text-slate-500">{{ __('Facture #') }}<span id="modal-facture-number" class="font-bold text-slate-800"></span></p>
+            <p class="mb-6 text-3xl font-bold tracking-tight text-emerald-600"><span id="modal-total"></span> DH</p>
+            <p id="modal-loyalty" class="mb-6 hidden rounded-xl border border-violet-200/80 bg-violet-50 px-4 py-3 text-sm font-medium text-violet-800"></p>
             <div class="grid grid-cols-3 gap-3">
-                <button id="modal-close" class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-medium transition-colors">
-                    ❌ {{ __('Close') }}
+                <button id="modal-close" class="rounded-xl border border-slate-200/80 bg-slate-50 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                    {{ __('Close') }}
                 </button>
-                <button id="modal-new-sale" class="bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-colors">
-                    🆕 {{ __('New sale') }} (F8)
+                <button id="modal-new-sale" class="rounded-xl bg-blue-700 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">
+                    {{ __('New sale') }} (F8)
                 </button>
-                <button id="modal-print" class="bg-gray-200 hover:bg-gray-300 text-gray-800 py-3 rounded-lg font-medium transition-colors">
-                    🖨️ {{ __('Print') }}
+                <button id="modal-print" class="rounded-xl border border-slate-200/80 bg-slate-50 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
+                    {{ __('Print') }}
                 </button>
             </div>
         </div>
@@ -250,28 +262,29 @@
 </div>
 
 <!-- Mouvement Caisse Modal -->
-<div id="mouvement-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
-    <div class="max-h-[90vh] w-full max-w-md transform overflow-y-auto rounded-2xl bg-white p-5 transition-all sm:mx-4 sm:p-8">
-        <h3 class="text-xl font-bold text-gray-800 mb-4">💰 {{ __('Cash movement') }}</h3>
+<div id="mouvement-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/50 backdrop-blur-[2px]">
+    <div class="max-h-[90vh] w-full max-w-md transform overflow-y-auto rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xl shadow-slate-950/20 transition-all sm:mx-4 sm:p-8">
+        <h3 class="mb-1 text-xl font-bold tracking-tight text-slate-900">{{ __('Cash movement') }}</h3>
+        <p class="mb-5 text-sm text-slate-500">{{ __('Reason') }}</p>
         <div class="space-y-4">
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('Movement type') }}</label>
-                <select id="mouvement-type" class="w-full border-gray-300 rounded-lg p-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="sortie">🔴 {{ __('Cash withdrawal') }}</option>
-                    <option value="entree">🟢 {{ __('Cash deposit') }}</option>
+                <label class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Movement type') }}</label>
+                <select id="mouvement-type" class="w-full rounded-xl border border-slate-200/80 bg-white p-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
+                    <option value="sortie">{{ __('Cash withdrawal') }}</option>
+                    <option value="entree">{{ __('Cash deposit') }}</option>
                 </select>
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Montant ( DH)</label>
-                <input type="number" id="mouvement-montant" min="0.01" step="0.01" class="w-full border-gray-300 p-2 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <label class="mb-1.5 block text-sm font-semibold text-slate-700">Montant ( DH)</label>
+                <input type="number" id="mouvement-montant" min="0.01" step="0.01" class="w-full rounded-xl border border-slate-200/80 bg-white p-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
             </div>
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">{{ __('Reason') }}</label>
-                <input type="text" id="mouvement-motif" placeholder="{{ __('Example: supplies, change float...') }}" class="w-full border-gray-300 p-2 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                <label class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Reason') }}</label>
+                <input type="text" id="mouvement-motif" placeholder="{{ __('Example: supplies, change float...') }}" class="w-full rounded-xl border border-slate-200/80 bg-white p-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10">
             </div>
-            <div class="flex justify-end gap-3 mt-6">
-                <button onclick="closeMouvementModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800 font-medium border border-gray-300 rounded-lg">{{ __('Cancel') }}</button>
-                <button onclick="submitMouvement()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium">{{ __('Save') }}</button>
+            <div class="mt-6 flex justify-end gap-3">
+                <button onclick="closeMouvementModal()" class="rounded-xl border border-slate-200/80 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">{{ __('Cancel') }}</button>
+                <button onclick="submitMouvement()" class="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800">{{ __('Save') }}</button>
             </div>
         </div>
     </div>
@@ -283,8 +296,8 @@
 <div id="receipt-template" class="hidden">
     <div class="receipt p-4 bg-white" style="width: 80mm; font-family: monospace; font-size: 12px;">
         <div class="text-center mb-4">
-            <h2 class="text-lg font-bold">Caisse Enregistreuse</h2>
-            <p class="text-sm">Facture #<span class="facture-number"></span></p>
+            <h2 class="text-lg font-bold">{{ __('Caisse Enregistreuse') }}</h2>
+            <p class="text-sm">{{ __('Facture #') }}<span class="facture-number"></span></p>
             <p class="text-sm date"></p>
         </div>
         <div class="border-t border-b py-2 mb-2">
@@ -293,20 +306,20 @@
         <div class="items mb-2"></div>
         <div class="border-t pt-2">
             <div class="flex justify-between font-bold">
-                <span>Total:</span>
+                <span>{{ __('Total:') }}</span>
                 <span class="total"></span>
             </div>
             <div class="flex justify-between">
-                <span>Payé:</span>
+                <span>{{ __('Payé:') }}</span>
                 <span class="paid"></span>
             </div>
             <div class="flex justify-between">
-                <span>Monnaie:</span>
+                <span>{{ __('Monnaie:') }}</span>
                 <span class="change"></span>
             </div>
         </div>
         <div class="text-center mt-4 text-sm">
-            <p>Merci de votre visite!</p>
+            <p>{{ __('Merci de votre visite!') }}</p>
         </div>
     </div>
 </div>
@@ -442,8 +455,8 @@ function setSaleMode(mode) {
         btn.classList.toggle('border-blue-500', isActive);
         btn.classList.toggle('bg-blue-50', isActive);
         btn.classList.toggle('text-blue-700', isActive);
-        btn.classList.toggle('border-gray-300', !isActive);
-        btn.classList.toggle('text-gray-700', !isActive);
+        btn.classList.toggle('border-slate-200', !isActive);
+        btn.classList.toggle('text-slate-600', !isActive);
     });
 }
 
@@ -536,7 +549,7 @@ async function searchClients(query) {
     try {
         const response = await fetch(`{{ route('clients.search') }}?q=${encodeURIComponent(query)}`);
         if (!response.ok) {
-            throw new Error('Impossible de rechercher les clients.');
+            throw new Error(@json(__('Impossible de rechercher les clients.')));
         }
         const clients = await response.json();
         if (clientSearch.value.trim() !== query) {
@@ -547,7 +560,7 @@ async function searchClients(query) {
             displayClientResults(clients);
         } else {
             const emptyMessage = document.createElement('p');
-            emptyMessage.className = 'p-3 text-sm text-gray-500';
+            emptyMessage.className = 'p-3 text-sm text-slate-500';
             emptyMessage.textContent = @json(__('No customers found.'));
             clientResults.replaceChildren(emptyMessage);
             clientResults.classList.remove('hidden');
@@ -562,30 +575,30 @@ function displayClientResults(clients) {
     const results = clients.map(client => {
         const result = document.createElement('button');
         result.type = 'button';
-        result.className = 'w-full p-3 text-left hover:bg-gray-100 border-b last:border-b-0';
+        result.className = 'w-full border-b border-slate-100 p-3 text-left transition last:border-b-0 hover:bg-slate-50';
         result.dataset.clientId = client.id;
         result.dataset.clientNom = client.nom;
         result.dataset.clientEmail = client.email || '';
         result.dataset.clientTelephone = client.telephone || '';
 
         const details = document.createElement('div');
-        details.className = 'flex justify-between items-center gap-3';
+        details.className = 'flex items-center justify-between gap-3';
         const identity = document.createElement('div');
         const name = document.createElement('p');
-        name.className = 'font-medium text-gray-800';
+        name.className = 'font-semibold text-slate-900';
         name.textContent = client.nom;
         const contact = document.createElement('p');
-        contact.className = 'text-sm text-gray-500';
+        contact.className = 'text-sm text-slate-500';
         contact.textContent = [client.telephone, client.email].filter(Boolean).join(' · ');
         identity.append(name, contact);
 
         const loyalty = document.createElement('div');
-        loyalty.className = 'text-right shrink-0';
+        loyalty.className = 'shrink-0 text-right';
         const points = document.createElement('p');
-        points.className = 'text-xs text-blue-600';
+        points.className = 'text-xs font-semibold text-blue-700';
         points.textContent = `${client.points_fidelite} ${@json(__('points'))}`;
         const credit = document.createElement('p');
-        credit.className = 'text-xs text-green-600';
+        credit.className = 'text-xs font-medium text-emerald-600';
         credit.textContent = Number(client.credit || 0) > 0
             ? `${@json(__('Customer credit'))}: ${Number(client.credit).toFixed(2)} DH`
             : '';
@@ -668,11 +681,11 @@ function initProductCards() {
     document.querySelectorAll('.category-btn').forEach(btn => {
         btn.addEventListener('click', function() {
             document.querySelectorAll('.category-btn').forEach(b => {
-                b.classList.remove('bg-blue-600', 'text-white');
-                b.classList.add('bg-gray-200', 'text-gray-700');
+                b.classList.remove('bg-blue-700', 'text-white', 'shadow-sm');
+                b.classList.add('border', 'border-slate-200/80', 'bg-slate-50', 'text-slate-600');
             });
-            this.classList.remove('bg-gray-200', 'text-gray-700');
-            this.classList.add('bg-blue-600', 'text-white');
+            this.classList.remove('border', 'border-slate-200/80', 'bg-slate-50', 'text-slate-600');
+            this.classList.add('bg-blue-700', 'text-white', 'shadow-sm');
 
             const category = this.dataset.category;
             filterProducts(category);
@@ -690,12 +703,12 @@ function updateDisplayedStock(stockUpdates) {
                 const badge = productCard.querySelector('[data-stock-display]');
                 if (badge) {
                     badge.textContent = stock > 0 ? stock : @json(__('Out of stock'));
-                    badge.classList.remove('bg-green-100', 'text-green-800', 'bg-yellow-100', 'text-yellow-800', 'bg-red-100', 'text-red-800');
+                    badge.classList.remove('bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-800', 'bg-rose-50', 'text-rose-700');
                     badge.classList.add(...(stock > 10
-                        ? ['bg-green-100', 'text-green-800']
+                        ? ['bg-emerald-50', 'text-emerald-700']
                         : stock > 0
-                            ? ['bg-yellow-100', 'text-yellow-800']
-                            : ['bg-red-100', 'text-red-800']));
+                            ? ['bg-amber-50', 'text-amber-800']
+                            : ['bg-rose-50', 'text-rose-700']));
                 }
                 productCard.classList.toggle('opacity-50', stock <= 0);
                 productCard.classList.toggle('cursor-not-allowed', stock <= 0);
@@ -829,31 +842,31 @@ async function searchArticles(query) {
 function displaySearchResults(articles) {
     const resultElements = articles.map(article => {
         const result = document.createElement('div');
-        result.className = 'search-result p-3 bg-white rounded-lg hover:bg-gray-50 cursor-pointer transition-colors border';
+        result.className = 'search-result cursor-pointer rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm transition hover:border-blue-300 hover:bg-slate-50';
         result.dataset.articleId = article.id;
         result.dataset.articleName = article.nom;
         result.dataset.articlePrice = article.prix;
         result.dataset.articleStock = article.quantite_stock;
 
         const content = document.createElement('div');
-        content.className = 'flex justify-between items-center';
+        content.className = 'flex items-center justify-between gap-3';
         const details = document.createElement('div');
         const name = document.createElement('p');
-        name.className = 'font-medium text-gray-800';
+        name.className = 'font-semibold text-slate-900';
         name.textContent = article.nom;
         const barcode = document.createElement('p');
-        barcode.className = 'text-sm text-gray-500';
+        barcode.className = 'text-sm text-slate-500';
         barcode.textContent = article.code_barre || 'Pas de code-barres';
         details.append(name, barcode);
 
         const values = document.createElement('div');
         values.className = 'text-right';
         const price = document.createElement('p');
-        price.className = 'font-bold text-blue-600';
+        price.className = 'font-bold text-blue-700';
         price.textContent = `${number_format(article.prix, 2)} DH`;
         const stock = document.createElement('p');
         stock.dataset.searchStock = '';
-        stock.className = 'text-xs text-gray-500';
+        stock.className = 'text-xs text-slate-500';
         stock.textContent = `Stock: ${article.quantite_stock}`;
         values.append(price, stock);
         content.append(details, values);
@@ -1063,27 +1076,29 @@ function updateQuantity(id, change) {
 function updateCart() {
     if (cart.length === 0) {
         cartItems.innerHTML = `
-            <div class="text-center text-gray-400 py-12">
-                <svg class="w-20 h-20 mx-auto mb-4 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
-                <p class="text-lg">Panier vide</p>
-                <p class="text-sm">Scannez ou cliquez sur les articles</p>
+            <div class="py-12 text-center text-slate-400">
+                <span class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-50 text-slate-300 ring-1 ring-inset ring-slate-100">
+                    <svg class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </span>
+                <p class="text-base font-semibold text-slate-600">Panier vide</p>
+                <p class="mt-1 text-sm text-slate-400">Scannez ou cliquez sur les articles</p>
             </div>
         `;
         checkoutBtn.disabled = true;
     } else {
         const cartRows = cart.map(item => {
             const row = document.createElement('div');
-            row.className = 'flex items-center justify-between p-3 bg-gray-50 rounded-lg border';
+            row.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3';
 
             const details = document.createElement('div');
-            details.className = 'flex-1';
+            details.className = 'min-w-0 flex-1';
             const name = document.createElement('p');
-            name.className = 'font-medium text-gray-800 text-sm';
+            name.className = 'truncate text-sm font-semibold text-slate-900';
             name.textContent = item.name;
             const price = document.createElement('p');
-            price.className = 'text-blue-600 font-bold';
+            price.className = 'font-bold text-blue-700';
             price.textContent = `${number_format(item.price, 2)} DH × ${item.quantity}`;
             details.append(name, price);
 
@@ -1091,19 +1106,19 @@ function updateCart() {
             controls.className = 'flex items-center gap-2';
             const decrease = document.createElement('button');
             decrease.type = 'button';
-            decrease.className = 'quantity-btn w-8 h-8 rounded-full bg-white hover:bg-gray-200 transition-colors border';
+            decrease.className = 'quantity-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100';
             decrease.dataset.id = item.id;
             decrease.dataset.action = 'decrease';
             decrease.textContent = '-';
             decrease.addEventListener('click', () => updateQuantity(item.id, -1));
 
             const quantity = document.createElement('span');
-            quantity.className = 'w-8 text-center font-bold';
+            quantity.className = 'w-8 text-center text-sm font-bold text-slate-900';
             quantity.textContent = item.quantity;
 
             const increase = document.createElement('button');
             increase.type = 'button';
-            increase.className = 'quantity-btn w-8 h-8 rounded-full bg-white hover:bg-gray-200 transition-colors border';
+            increase.className = 'quantity-btn flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200/80 bg-white text-slate-700 shadow-sm transition hover:bg-slate-100';
             increase.dataset.id = item.id;
             increase.dataset.action = 'increase';
             increase.textContent = '+';
@@ -1111,7 +1126,7 @@ function updateCart() {
 
             const remove = document.createElement('button');
             remove.type = 'button';
-            remove.className = 'remove-btn ml-2 text-red-500 hover:text-red-700 p-1';
+            remove.className = 'remove-btn ml-1 rounded-lg p-1 text-rose-500 transition hover:bg-rose-50 hover:text-rose-700';
             remove.dataset.id = item.id;
             remove.setAttribute('aria-label', 'Supprimer l’article');
             remove.textContent = '×';
@@ -1205,7 +1220,7 @@ async function processSale(estMiseEnAttente = false) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.message || 'Erreur de traitement de la vente');
+            throw new Error(result.message || @json(__('Erreur de traitement de la vente')));
         }
 
         if (result.success) {

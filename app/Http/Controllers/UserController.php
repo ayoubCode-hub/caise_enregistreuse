@@ -33,7 +33,7 @@ class UserController extends Controller
         } elseif ($request->user()->isAdministrateur() && $request->user()->organization_id) {
             $query->where('organization_id', $request->user()->organization_id);
         } else {
-            abort(403, 'Vous ne pouvez pas gérer cette liste d’utilisateurs.');
+            abort(403, __('Vous ne pouvez pas gérer cette liste d’utilisateurs.'));
         }
 
         $users = $query
@@ -101,7 +101,7 @@ class UserController extends Controller
         }
 
         return redirect()->route($request->user()->isPlatformAdministrator() ? 'admin.utilisateurs.index' : 'utilisateurs.index')
-            ->with('success', 'Utilisateur créé. Il devra modifier son mot de passe à sa première connexion.');
+            ->with('success', __('Utilisateur créé. Il devra modifier son mot de passe à sa première connexion.'));
     }
 
     public function edit(Request $request, User $utilisateur)
@@ -217,11 +217,11 @@ class UserController extends Controller
         $this->authorizeManagedUser($request, $utilisateur);
 
         if ($request->user()->is($utilisateur)) {
-            return back()->with('error', 'Vous ne pouvez pas supprimer votre propre compte.');
+            return back()->with('error', __('Vous ne pouvez pas supprimer votre propre compte.'));
         }
 
         if ($utilisateur->email === 'admin@caisse.com') {
-            return back()->with('error', 'Le compte administrateur initial ne peut pas être supprimé.');
+            return back()->with('error', __('Le compte administrateur initial ne peut pas être supprimé.'));
         }
 
         $this->ensureAdministratorRemains($request, $utilisateur, null, false);
@@ -236,7 +236,7 @@ class UserController extends Controller
                 || $utilisateur->caisseSessions()->exists()
                 || $utilisateur->mouvements()->exists()
                 || $utilisateur->commandes()->exists())) {
-            return back()->with('error', 'Cet utilisateur possède un historique. Désactivez son compte au lieu de le supprimer.');
+            return back()->with('error', __('Cet utilisateur possède un historique. Désactivez son compte au lieu de le supprimer.'));
         }
 
         $orgId = $utilisateur->organization_id;
@@ -255,7 +255,7 @@ class UserController extends Controller
         }
 
         return redirect()->route($isPlatformAdministrator ? 'admin.utilisateurs.index' : 'utilisateurs.index')
-            ->with('success', 'Utilisateur supprimé avec succès.');
+            ->with('success', __('Utilisateur supprimé avec succès.'));
     }
 
     private function ensureAdministratorRemains(Request $request, User $user, ?string $role, bool $isActive): void

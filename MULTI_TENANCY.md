@@ -112,7 +112,30 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Le compte MySQL configuré dans `.env` doit pouvoir créer et supprimer des bases et disposer des droits de lecture/écriture nécessaires sur celles-ci. L’application réutilise cette connexion pour chaque tenant ; les mots de passe de la connexion ne sont pas enregistrés dans `organization_databases`.
+Le compte MySQL configuré dans `.env` (`DB_USERNAME`) doit pouvoir créer et supprimer des bases et disposer des droits de lecture/écriture nécessaires sur celles-ci. Il ne devrait idéalement pas être `root`.
+
+#### Utilisateur MySQL dédié aux tenants (recommandé en production)
+
+Par défaut, les connexions tenant réutilisent les identifiants centraux. Pour isoler les tenants de la base centrale, créez un second utilisateur MySQL limité aux bases `caisse_tenant_*` :
+
+```sql
+CREATE USER 'caisse_tenant'@'localhost' IDENTIFIED BY 'mot-de-passe-fort';
+GRANT ALL PRIVILEGES ON `caisse_tenant_%`.* TO 'caisse_tenant'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+Puis dans `.env` :
+
+```env
+TENANT_DB_HOST=127.0.0.1
+TENANT_DB_PORT=3306
+TENANT_DB_USERNAME=caisse_tenant
+TENANT_DB_PASSWORD=mot-de-passe-fort
+```
+
+Toutes les connexions vers les bases `caisse_tenant_*` (migrations, utilisateurs, données métier) utiliseront alors cet utilisateur, qui n'a **aucun droit** sur `caisse_central`. La création/suppression physique des bases reste assurée par la connexion centrale (`DB_USERNAME`).
+
+Si `TENANT_DB_USERNAME` n'est pas défini, les tenants utilisent les identifiants centraux (comportement de repli, acceptable en développement). Les colonnes `database_username` / `database_password` de `organization_databases` sont volontairement ignorées : les identifiants par tenant ne sont pas stockés en base pour des raisons de sécurité.
 
 ### 2. Configuration DNS
 

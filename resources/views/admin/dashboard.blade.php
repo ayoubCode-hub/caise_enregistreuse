@@ -12,11 +12,11 @@
             <div>
                 <p class="mb-3 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-blue-100">
                     <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
-                    Vue d'ensemble de la plateforme
+                    {{ __('Vue d\'ensemble de la plateforme') }}
                 </p>
-                <h1 class="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">Bonjour, {{ auth()->user()->name }}</h1>
+                <h1 class="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">{{ __('Bonjour,') }} {{ auth()->user()->name }}</h1>
                 <p class="mt-2 max-w-2xl text-sm text-blue-100/80 sm:text-base">
-                    Suivez les inscriptions, les abonnements et l'activité des organisations CaissePro.
+                    {{ __('Suivez les inscriptions, les abonnements et l\'activité des organisations CaissePro.') }}
                 </p>
             </div>
             <div class="flex flex-wrap gap-3">
@@ -24,13 +24,13 @@
                     <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/>
                     </svg>
-                    Comptes système
+                    {{ __('Comptes système') }}
                 </a>
                 <a href="{{ route('admin.organizations.create') }}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-blue-950 shadow-lg shadow-blue-950/20 transition hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-white/70">
                     <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 5v14m-7-7h14"/>
                     </svg>
-                    Nouvelle organisation
+                    {{ __('Nouvelle organisation') }}
                 </a>
             </div>
         </div>
@@ -39,10 +39,10 @@
     <section aria-labelledby="main-statistics-heading">
         <div class="mb-4 flex items-end justify-between gap-4">
             <div>
-                <h2 id="main-statistics-heading" class="text-lg font-bold tracking-tight text-slate-900">Indicateurs clés</h2>
-                <p class="mt-1 text-sm text-slate-500">Aperçu de la croissance et des abonnements.</p>
+                <h2 id="main-statistics-heading" class="text-lg font-bold tracking-tight text-slate-900">{{ __('Indicateurs clés') }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ __('Aperçu de la croissance et des abonnements.') }}</p>
             </div>
-            <p class="hidden text-xs font-medium text-slate-400 sm:block">Mis à jour {{ now()->format('d/m/Y') }}</p>
+            <p class="hidden text-xs font-medium text-slate-400 sm:block">{{ __('Mis à jour') }} {{ now()->format('d/m/Y') }}</p>
         </div>
 
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -89,8 +89,8 @@
 
     <section aria-labelledby="subscription-status-heading">
         <div class="mb-4">
-            <h2 id="subscription-status-heading" class="text-lg font-bold text-slate-900">État des organisations</h2>
-            <p class="mt-1 text-sm text-slate-500">Repérez rapidement les comptes qui nécessitent un suivi.</p>
+            <h2 id="subscription-status-heading" class="text-lg font-bold text-slate-900">{{ __('État des organisations') }}</h2>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Repérez rapidement les comptes qui nécessitent un suivi.') }}</p>
         </div>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             @php
@@ -131,8 +131,8 @@
     <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <section aria-labelledby="plan-distribution-heading" class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
             <div class="mb-6">
-                <h2 id="plan-distribution-heading" class="text-base font-bold text-slate-900">Répartition des formules</h2>
-                <p class="mt-1 text-sm text-slate-500">Organisations par type d’abonnement.</p>
+                <h2 id="plan-distribution-heading" class="text-base font-bold text-slate-900">{{ __('Répartition des formules') }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ __('Organisations par type d’abonnement.') }}</p>
             </div>
             @php
                 $plans = [
@@ -154,7 +154,7 @@
                             <span class="font-medium text-slate-700">{{ $plan['label'] }}</span>
                             <span class="text-slate-500">{{ number_format($planCount, 0, ',', ' ') }} <span class="text-xs text-slate-400">({{ $planPercent }} %)</span></span>
                         </div>
-                        <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="Part des organisations {{ $plan['label'] }}" aria-valuenow="{{ $planPercent }}" aria-valuemin="0" aria-valuemax="100">
+                        <div class="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label="{{ __('Part des organisations') }}" aria-valuenow="{{ $planPercent }}" aria-valuemin="0" aria-valuemax="100">
                             <div class="h-full rounded-full {{ $plan['color'] }}" style="width: {{ $planPercent }}%"></div>
                         </div>
                     </div>
@@ -164,36 +164,36 @@
 
         <section aria-labelledby="quick-actions-heading" class="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm xl:col-span-2">
             <div class="mb-6">
-                <h2 id="quick-actions-heading" class="text-base font-bold text-slate-900">Actions rapides</h2>
-                <p class="mt-1 text-sm text-slate-500">Accédez directement aux outils de supervision.</p>
+                <h2 id="quick-actions-heading" class="text-base font-bold text-slate-900">{{ __('Actions rapides') }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ __('Accédez directement aux outils de supervision.') }}</p>
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
                 <a href="{{ route('admin.organizations.index') }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 p-4 transition hover:border-blue-200 hover:bg-blue-50/60 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700">
                         <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4M9 9v.01M9 12v.01M9 15v.01"/></svg>
                     </span>
-                    <span><span class="block text-sm font-semibold text-slate-800">Organisations</span><span class="mt-1 block text-xs text-slate-500">Consulter et gérer les comptes</span></span>
+                    <span><span class="block text-sm font-semibold text-slate-800">{{ __('Organisations') }}</span><span class="mt-1 block text-xs text-slate-500">{{ __('Consulter et gérer les comptes') }}</span></span>
                     <svg aria-hidden="true" class="ml-auto h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
                 </a>
                 <a href="{{ route('admin.organizations.index') }}?filter=trial" class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 p-4 transition hover:border-amber-200 hover:bg-amber-50/60 focus:outline-none focus:ring-2 focus:ring-amber-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700">
                         <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9" stroke-width="1.8"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 7v5l3 2"/></svg>
                     </span>
-                    <span><span class="block text-sm font-semibold text-slate-800">Essais gratuits</span><span class="mt-1 block text-xs text-slate-500">Suivre les périodes d’essai</span></span>
+                    <span><span class="block text-sm font-semibold text-slate-800">{{ __('Essais gratuits') }}</span><span class="mt-1 block text-xs text-slate-500">{{ __('Suivre les périodes d’essai') }}</span></span>
                     <svg aria-hidden="true" class="ml-auto h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
                 </a>
                 <a href="{{ route('admin.accounts.index') }}" class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 p-4 transition hover:border-indigo-200 hover:bg-indigo-50/60 focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-700">
                         <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m16 0v-2a4 4 0 0 0-3-3.87M15 3.13a4 4 0 0 1 0 7.75M12 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z"/></svg>
                     </span>
-                    <span><span class="block text-sm font-semibold text-slate-800">Comptes système</span><span class="mt-1 block text-xs text-slate-500">Superviseurs et administrateurs</span></span>
+                    <span><span class="block text-sm font-semibold text-slate-800">{{ __('Comptes système') }}</span><span class="mt-1 block text-xs text-slate-500">{{ __('Superviseurs et administrateurs') }}</span></span>
                     <svg aria-hidden="true" class="ml-auto h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-indigo-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
                 </a>
                 <a href="{{ route('admin.organizations.index') }}?filter=expiring" class="group flex items-center gap-4 rounded-2xl border border-slate-200/80 p-4 transition hover:border-rose-200 hover:bg-rose-50/60 focus:outline-none focus:ring-2 focus:ring-rose-500">
                     <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-700">
                         <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v4m0 4h.01M10.3 3.9 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
                     </span>
-                    <span><span class="block text-sm font-semibold text-slate-800">Échéances proches</span><span class="mt-1 block text-xs text-slate-500">Repérer les abonnements à renouveler</span></span>
+                    <span><span class="block text-sm font-semibold text-slate-800">{{ __('Échéances proches') }}</span><span class="mt-1 block text-xs text-slate-500">{{ __('Repérer les abonnements à renouveler') }}</span></span>
                     <svg aria-hidden="true" class="ml-auto h-4 w-4 text-slate-400 transition group-hover:translate-x-1 group-hover:text-rose-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
                 </a>
             </div>
@@ -203,11 +203,11 @@
     <section aria-labelledby="recent-organizations-heading" class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <div class="flex flex-col gap-3 border-b border-slate-200 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
             <div>
-                <h2 id="recent-organizations-heading" class="text-base font-bold text-slate-900">Organisations récemment inscrites</h2>
-                <p class="mt-1 text-sm text-slate-500">Les derniers comptes créés sur la plateforme.</p>
+                <h2 id="recent-organizations-heading" class="text-base font-bold text-slate-900">{{ __('Organisations récemment inscrites') }}</h2>
+                <p class="mt-1 text-sm text-slate-500">{{ __('Les derniers comptes créés sur la plateforme.') }}</p>
             </div>
             <a href="{{ route('admin.organizations.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold text-blue-700 hover:text-blue-900">
-                Toutes les organisations
+                {{ __('Toutes les organisations') }}
                 <svg aria-hidden="true" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6"/></svg>
             </a>
         </div>
@@ -215,11 +215,11 @@
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50/80">
                     <tr>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Organisation</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">E-mail</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Formule</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Statut</th>
-                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">Inscription</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Organisation') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('E-mail') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Formule') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Statut') }}</th>
+                        <th scope="col" class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 sm:px-6">{{ __('Inscription') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -259,8 +259,8 @@
                                 <span class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
                                     <svg aria-hidden="true" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 21h18M5 21V7l8-4v18m6 0V11l-6-4"/></svg>
                                 </span>
-                                <p class="text-sm font-semibold text-slate-700">Aucune organisation pour le moment</p>
-                                <p class="mt-1 text-sm text-slate-500">Les nouvelles inscriptions apparaîtront ici.</p>
+                                <p class="text-sm font-semibold text-slate-700">{{ __('Aucune organisation pour le moment') }}</p>
+                                <p class="mt-1 text-sm text-slate-500">{{ __('Les nouvelles inscriptions apparaîtront ici.') }}</p>
                             </td>
                         </tr>
                     @endforelse

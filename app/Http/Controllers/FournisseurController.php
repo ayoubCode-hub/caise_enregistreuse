@@ -53,7 +53,7 @@ class FournisseurController extends Controller
 
         AuditLog::log('create', 'fournisseurs', $fournisseur->id, null, $fournisseur->toArray(), 'Création fournisseur');
 
-        return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur créé avec succès');
+        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur créé avec succès'));
     }
 
     public function show(Fournisseur $fournisseur)
@@ -84,13 +84,13 @@ class FournisseurController extends Controller
 
         AuditLog::log('update', 'fournisseurs', $fournisseur->id, $oldValues, $fournisseur->toArray(), 'Modification fournisseur');
 
-        return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur mis à jour avec succès');
+        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur mis à jour avec succès'));
     }
 
     public function destroy(Fournisseur $fournisseur)
     {
         if ($fournisseur->articles()->exists() || $fournisseur->commandes()->exists()) {
-            return back()->with('error', 'Ce fournisseur possède un historique. Désactivez-le au lieu de le supprimer.');
+            return back()->with('error', __('Ce fournisseur possède un historique. Désactivez-le au lieu de le supprimer.'));
         }
 
         $oldValues = $fournisseur->toArray();
@@ -98,7 +98,7 @@ class FournisseurController extends Controller
 
         AuditLog::log('delete', 'fournisseurs', $fournisseur->id, $oldValues, null, 'Suppression fournisseur');
 
-        return redirect()->route('fournisseurs.index')->with('success', 'Fournisseur supprimé avec succès');
+        return redirect()->route('fournisseurs.index')->with('success', __('Fournisseur supprimé avec succès'));
     }
 
     public function search(Request $request)

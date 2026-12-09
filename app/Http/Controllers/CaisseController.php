@@ -101,7 +101,7 @@ class CaisseController extends Controller
 
                     return response()->json([
                         'success' => false,
-                        'message' => 'Le client sélectionné est désactivé ou introuvable.',
+                        'message' => __('Le client sélectionné est désactivé ou introuvable.'),
                     ], 422);
                 }
             }
@@ -118,7 +118,7 @@ class CaisseController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Aucune session de caisse ouverte. Veuillez ouvrir la caisse d\'abord.',
+                    'message' => __('Aucune session de caisse ouverte. Veuillez ouvrir la caisse d\'abord.'),
                 ], 400);
             }
 
@@ -225,7 +225,7 @@ class CaisseController extends Controller
                     'success' => true,
                     'facture_id' => $facture->id,
                     'numero_facture' => $facture->numero_facture,
-                    'message' => 'Panier mis en attente avec succès',
+                    'message' => __('Panier mis en attente avec succès'),
                 ]);
             }
 
@@ -252,7 +252,7 @@ class CaisseController extends Controller
 
                 return response()->json([
                     'success' => false,
-                    'message' => 'Montant payé insuffisant',
+                    'message' => __('Montant payé insuffisant'),
                     'montant_requis' => $facture->montant_net,
                     'montant_paye' => $totalPaye,
                 ], 400);
@@ -298,7 +298,7 @@ class CaisseController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'La vente n’a pas pu être enregistrée. Vérifiez les données et réessayez.',
+                'message' => __('La vente n’a pas pu être enregistrée. Vérifiez les données et réessayez.'),
             ], 500);
         }
     }
@@ -366,7 +366,7 @@ class CaisseController extends Controller
     public function cancelInvoice(Request $request, Facture $facture)
     {
         if (! auth()->user()->peutAnnulerFacture()) {
-            return response()->json(['success' => false, 'message' => 'Non autorisé'], 403);
+            return response()->json(['success' => false, 'message' => __('Non autorisé')], 403);
         }
 
         $validated = $request->validate([
@@ -375,13 +375,13 @@ class CaisseController extends Controller
 
         DB::transaction(function () use ($facture, $validated, $request) {
             $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
-            abort_if($facture->statut !== 'en_attente', 409, 'Seule une facture en attente peut être annulée.');
+            abort_if($facture->statut !== 'en_attente', 409, __('Seule une facture en attente peut être annulée.'));
             $oldValues = $facture->toArray();
             $facture->annuler($validated['motif'], $request->user()->id);
             AuditLog::log('annuler', 'factures', $facture->id, $oldValues, $facture->toArray(), 'Annulation facture');
         });
 
-        return response()->json(['success' => true, 'message' => 'Facture annulée avec succès']);
+        return response()->json(['success' => true, 'message' => __('Facture annulée avec succès')]);
     }
 
     /**
@@ -392,7 +392,7 @@ class CaisseController extends Controller
         abort_unless($request->user()->peutAnnulerFacture(), 403);
 
         if ($ligneFacture->facture_id !== $facture->id) {
-            return response()->json(['success' => false, 'message' => 'Article non trouvé dans cette facture'], 404);
+            return response()->json(['success' => false, 'message' => __('Article non trouvé dans cette facture')], 404);
         }
 
         $validated = $request->validate([
@@ -401,14 +401,14 @@ class CaisseController extends Controller
 
         $retour = DB::transaction(function () use ($facture, $ligneFacture, $validated, $request) {
             $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
-            abort_if($facture->statut !== 'payee', 409, 'Seuls les articles d’une facture payée peuvent être retournés.');
+            abort_if($facture->statut !== 'payee', 409, __('Seuls les articles d’une facture payée peuvent être retournés.'));
             $ligne = LigneFacture::whereKey($ligneFacture->id)->lockForUpdate()->firstOrFail();
-            abort_if($ligne->facture_id !== $facture->id || $ligne->est_retourne, 409, 'Cette ligne ne peut pas être retournée.');
+            abort_if($ligne->facture_id !== $facture->id || $ligne->est_retourne, 409, __('Cette ligne ne peut pas être retournée.'));
             $sessionRemboursement = CaisseSession::where('user_id', $request->user()->id)
                 ->where('statut', 'ouverte')
                 ->lockForUpdate()
                 ->first();
-            abort_if(! $sessionRemboursement, 409, 'Ouvrez une session de caisse avant de rembourser un article.');
+            abort_if(! $sessionRemboursement, 409, __('Ouvrez une session de caisse avant de rembourser un article.'));
 
             $oldValues = $ligne->toArray();
             $montantRembourseAvant = (float) $facture->ligneFactures()->sum('montant_rembourse');
@@ -469,7 +469,7 @@ class CaisseController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Article retourné avec succès',
+            'message' => __('Article retourné avec succès'),
             ...$retour,
         ]);
     }

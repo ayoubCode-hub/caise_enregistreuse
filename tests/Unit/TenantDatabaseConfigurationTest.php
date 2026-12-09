@@ -52,6 +52,43 @@ class TenantDatabaseConfigurationTest extends TestCase
         $this->assertSame('mysql', $connection['driver']);
     }
 
+    public function test_tenant_connection_uses_tenant_credentials_when_configured(): void
+    {
+        config([
+            'database.central' => 'central_testing',
+            'database.connections.central_testing' => [
+                'driver' => 'mysql',
+                'host' => '127.0.0.1',
+                'port' => '3306',
+                'database' => 'caisse_central',
+                'username' => 'caisse_app',
+                'password' => 'central-secret',
+                'charset' => 'utf8mb4',
+            ],
+            'database.connections.tenant' => [
+                'driver' => 'mysql',
+                'host' => '127.0.0.1',
+                'port' => '3306',
+                'database' => null,
+                'username' => 'caisse_tenant',
+                'password' => 'tenant-secret',
+                'charset' => 'utf8mb4',
+            ],
+        ]);
+
+        $database = new OrganizationDatabase([
+            'database_name' => 'caisse_tenant_magasin',
+            'database_connection' => 'mysql',
+        ]);
+
+        $connection = $database->getConnectionConfig();
+
+        $this->assertSame('caisse_tenant_magasin', $connection['database']);
+        $this->assertSame('caisse_tenant', $connection['username']);
+        $this->assertSame('tenant-secret', $connection['password']);
+        $this->assertSame('mysql', $connection['driver']);
+    }
+
     public function test_tenant_connection_rejects_an_unsafe_database_identifier(): void
     {
         $database = new OrganizationDatabase([

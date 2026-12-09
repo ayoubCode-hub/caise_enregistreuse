@@ -13,7 +13,7 @@ class EnsureNotSuperAdmin
         $user = $request->user();
 
         if ($user && $user->isPlatformSupervisor()) {
-            abort(403, 'Les comptes de supervision n’ont pas accès à l’espace commercial.');
+            abort(403, __('Les comptes de supervision n’ont pas accès à l’espace commercial.'));
         }
 
         return $next($request);

@@ -13,7 +13,7 @@
             <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            <span>Retour à la présentation</span>
+            <span>{{ __('Retour à la présentation') }}</span>
         </a>
 
         <div class="flex items-center space-x-3 rtl:space-x-reverse">
@@ -22,9 +22,9 @@
                 @csrf
                 <label for="portal-locale" class="sr-only">{{ __('Language') }}</label>
                 <select id="portal-locale" name="locale" onchange="this.form.submit()" class="text-xs font-medium rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
-                    <option value="fr" @selected(app()->getLocale() === 'fr')>Français</option>
+                    <option value="fr" @selected(app()->getLocale() === 'fr')>{{ __('Français') }}</option>
                     <option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option>
-                    <option value="en" @selected(app()->getLocale() === 'en')>English</option>
+                    <option value="en" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
                 </select>
             </form>
         </div>
@@ -40,10 +40,10 @@
                 </svg>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                Portail d'authentification
+                {{ __('Portail d\'authentification') }}
             </h1>
             <p class="text-sm sm:text-base text-gray-600 max-w-lg mx-auto mt-2">
-                Sélectionnez votre profil d'activité pour ouvrir l'espace de connexion adapté à vos privilèges.
+                {{ __('Sélectionnez votre profil d\'activité pour ouvrir l\'espace de connexion adapté à vos privilèges.') }}
             </p>
         </div>
 
@@ -59,33 +59,33 @@
                             </svg>
                         </div>
                         <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">
-                            Supervision Globale
+                            {{ __('Supervision Globale') }}
                         </span>
                     </div>
 
                     <h2 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-blue-700 transition-colors">
-                        Espace Superviseur &amp; Système
+                        {{ __('Espace Superviseur & Système') }}
                     </h2>
 
                     <p class="text-sm text-gray-600 mb-6 leading-relaxed">
-                        Pour l'administration globale de la plateforme, gestion des organisations, suivi des abonnements et supervision technique.
+                        {{ __('Pour l\'administration globale de la plateforme, gestion des organisations, suivi des abonnements et supervision technique.') }}
                     </p>
 
                     <div class="flex flex-wrap gap-2 mb-6">
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Super Admin
+                            {{ __('Super Admin') }}
                         </span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Superviseur
+                            {{ __('Superviseur') }}
                         </span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Admin Système
+                            {{ __('Admin Système') }}
                         </span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-blue-700">
-                    <span>Accéder à l'espace Superviseur</span>
+                    <span>{{ __('Accéder à l\'espace Superviseur') }}</span>
                     <svg class="w-4 h-4 rtl:rotate-180 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                     </svg>
@@ -102,33 +102,33 @@
                             </svg>
                         </div>
                         <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
-                            Point de Vente
+                            {{ __('Point de Vente') }}
                         </span>
                     </div>
 
                     <h2 class="text-xl font-bold text-gray-900 mb-2 group-hover:text-emerald-700 transition-colors">
-                        Espace Caisse &amp; Magasin
+                        {{ __('Espace Caisse & Magasin') }}
                     </h2>
 
                     <p class="text-sm text-gray-600 mb-6 leading-relaxed">
-                        Pour l'équipe en magasin. Encaissement des ventes, gestion des stocks, des articles, des clients et clôture journalière.
+                        {{ __('Pour l\'équipe en magasin. Encaissement des ventes, gestion des stocks, des articles, des clients et clôture journalière.') }}
                     </p>
 
                     <div class="flex flex-wrap gap-2 mb-6">
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Caissier
+                            {{ __('Caissier') }}
                         </span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Gérant
+                            {{ __('Gérant') }}
                         </span>
                         <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-700">
-                            Admin Magasin
+                            {{ __('Admin Magasin') }}
                         </span>
                     </div>
                 </div>
 
                 <div class="pt-4 border-t border-gray-100 flex items-center justify-between text-sm font-bold text-emerald-700">
-                    <span>Accéder à la Caisse</span>
+                    <span>{{ __('Accéder à la Caisse') }}</span>
                     <svg class="w-4 h-4 rtl:rotate-180 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                     </svg>
@@ -138,9 +138,9 @@
 
         <div class="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 px-6 py-5 text-center">
             <p class="text-sm text-emerald-900">
-                Nouveau commerce ?
+                {{ __('Nouveau commerce ?') }}
                 <a href="{{ route('register') }}" class="font-bold text-emerald-800 underline hover:text-emerald-950">
-                    Créez votre organisation et commencez votre essai gratuit de 14 jours.
+                    {{ __('Créez votre organisation et commencez votre essai gratuit de 14 jours.') }}
                 </a>
             </p>
         </div>

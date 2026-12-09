@@ -9,24 +9,24 @@
     <div class="p-6 border-b border-gray-200">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                <h2 class="text-lg font-semibold text-gray-800">Historique des sessions</h2>
+                <h2 class="text-lg font-semibold text-gray-800">{{ __('Historique des sessions') }}</h2>
                 <form method="GET" action="{{ route('caisse-sessions.index') }}" class="flex flex-col gap-2 sm:flex-row">
-                    <label for="session-search" class="sr-only">Rechercher par caissier, statut ou note</label>
-                    <input id="session-search" type="search" name="q" value="{{ request('q') }}" placeholder="Caissier, statut, note..." class="w-full rounded-lg border border-gray-300 px-4 py-2 sm:w-64">
-                    <label for="session-per-page" class="sr-only">Sessions par page</label>
+                    <label for="session-search" class="sr-only">{{ __('Rechercher par caissier, statut ou note') }}</label>
+                    <input id="session-search" type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('Caissier, statut, note...') }}" class="w-full rounded-lg border border-gray-300 px-4 py-2 sm:w-64">
+                    <label for="session-per-page" class="sr-only">{{ __('Sessions par page') }}</label>
                     <select id="session-per-page" name="per_page" class="rounded-lg border border-gray-300 px-3 py-2">
                         @foreach([10, 25, 50, 100] as $pageSize)
-                            <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} / page</option>
+                            <option value="{{ $pageSize }}" @selected((int) request('per_page', 10) === $pageSize)>{{ $pageSize }} {{ __('/ page') }}</option>
                         @endforeach
                     </select>
-                    <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">Rechercher</button>
+                    <button type="submit" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700">{{ __('Rechercher') }}</button>
                 </form>
             </div>
             <a href="{{ route('caisse-sessions.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center space-x-2 transition-colors">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                 </svg>
-                <span>Ouvrir une session</span>
+                <span>{{ __('Ouvrir une session') }}</span>
             </a>
         </div>
     </div>
@@ -35,14 +35,14 @@
         <table class="w-full">
             <thead class="bg-gray-50">
                 <tr>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Caissier</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ouverture</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fermeture</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Fond initial</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ventes</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Écart</th>
-                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
-                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Caissier') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Ouverture') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Fermeture') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Fond initial') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Ventes') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Écart') }}</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Statut') }}</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">{{ __('Actions') }}</th>
                 </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-200">
@@ -85,30 +85,30 @@
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($session->statut === 'ouverte')
                                 <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                    Ouverte
+                                    {{ __('Ouverte') }}
                                 </span>
                             @else
                                 <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                                    Fermée
+                                    {{ __('Fermée') }}
                                 </span>
                             @endif
                         </td>
                         <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                             <div class="flex items-center justify-end gap-2">
-                                <a href="{{ route('caisse-sessions.show', $session) }}" aria-label="Voir la session" title="Voir" class="inline-flex h-9 w-9 items-center justify-center rounded text-blue-600 hover:bg-blue-50 hover:text-blue-900">
+                                <a href="{{ route('caisse-sessions.show', $session) }}" aria-label="{{ __('Voir la session') }}" title="{{ __('Voir') }}" class="inline-flex h-9 w-9 items-center justify-center rounded text-blue-600 hover:bg-blue-50 hover:text-blue-900">
                                     <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.25 12s3.5-6 9.75-6 9.75 6 9.75 6-3.5 6-9.75 6S2.25 12 2.25 12Z"></path><circle cx="12" cy="12" r="2.5" stroke-width="2"></circle></svg>
                                 </a>
                                 @if($session->statut === 'ouverte')
                                     <form method="POST" action="{{ route('caisse-sessions.fermer', $session) }}" class="inline-flex items-center gap-1">
                                         @csrf
-                                        <label for="fond-final-{{ $session->id }}" class="sr-only">Fond final compté en DH</label>
-                                        <input id="fond-final-{{ $session->id }}" type="number" name="fond_final" step="0.01" min="0" required placeholder="Fond final" class="w-28 rounded border border-gray-300 px-2 py-1.5 text-sm focus:border-red-400 focus:ring-2 focus:ring-red-200">
-                                        <button type="submit" aria-label="Fermer la session" title="Fermer la session" class="inline-flex h-9 w-9 items-center justify-center rounded text-red-600 hover:bg-red-50 hover:text-red-900">
+                                        <label for="fond-final-{{ $session->id }}" class="sr-only">{{ __('Fond final compté en DH') }}</label>
+                                        <input id="fond-final-{{ $session->id }}" type="number" name="fond_final" step="0.01" min="0" required placeholder="{{ __('Fond final') }}" class="w-28 rounded border border-gray-300 px-2 py-1.5 text-sm focus:border-red-400 focus:ring-2 focus:ring-red-200">
+                                        <button type="submit" aria-label="{{ __('Fermer la session') }}" title="{{ __('Fermer la session') }}" class="inline-flex h-9 w-9 items-center justify-center rounded text-red-600 hover:bg-red-50 hover:text-red-900">
                                             <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7V4.75A1.75 1.75 0 0 1 10.75 3h5.5A1.75 1.75 0 0 1 18 4.75V20H6V7h12m-8 5v4m4-4v4M3 7h18"></path></svg>
                                         </button>
                                     </form>
                                 @else
-                                    <a href="{{ route('caisse-sessions.rapport', $session) }}" aria-label="Voir le rapport" title="Rapport" class="inline-flex h-9 w-9 items-center justify-center rounded text-green-600 hover:bg-green-50 hover:text-green-900">
+                                    <a href="{{ route('caisse-sessions.rapport', $session) }}" aria-label="{{ __('Voir le rapport') }}" title="{{ __('Rapport') }}" class="inline-flex h-9 w-9 items-center justify-center rounded text-green-600 hover:bg-green-50 hover:text-green-900">
                                         <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6m4 6V4"></path></svg>
                                     </a>
                                 @endif
@@ -130,9 +130,9 @@
             <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
             </svg>
-            <p class="text-gray-500">Aucune session de caisse</p>
+            <p class="text-gray-500">{{ __('Aucune session de caisse') }}</p>
             <a href="{{ route('caisse-sessions.create') }}" class="mt-4 inline-block bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
-                Ouvrir la première session
+                {{ __('Ouvrir la première session') }}
             </a>
         </div>
     @endif

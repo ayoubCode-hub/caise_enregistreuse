@@ -21,12 +21,12 @@ class TenantDatabaseManager
         $baseConfig = config("database.connections.{$centralConnection}");
 
         if (! is_array($baseConfig) || ($baseConfig['driver'] ?? null) !== 'mysql') {
-            throw new RuntimeException('La connexion centrale doit utiliser MySQL pour provisionner les bases tenants.');
+            throw new RuntimeException(__('La connexion centrale doit utiliser MySQL pour provisionner les bases tenants.'));
         }
 
         $databaseName = 'caisse_tenant_'.$organization->slug;
         if (! preg_match('/\A[a-zA-Z0-9_-]{1,64}\z/', $databaseName)) {
-            throw new RuntimeException('Le nom de base de données généré pour ce tenant est invalide.');
+            throw new RuntimeException(__('Le nom de base de données généré pour ce tenant est invalide.'));
         }
 
         $databaseExists = DB::connection($centralConnection)
@@ -189,7 +189,7 @@ class TenantDatabaseManager
             ]);
 
             if ($exitCode !== 0) {
-                throw new RuntimeException('Les migrations du tenant ont échoué : '.trim(Artisan::output()));
+                throw new RuntimeException(__('Les migrations du tenant ont échoué : ').trim(Artisan::output()));
             }
         } finally {
             DB::purge($connectionName);

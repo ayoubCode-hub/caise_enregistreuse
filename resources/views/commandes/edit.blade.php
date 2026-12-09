@@ -9,7 +9,7 @@
 <div class="max-w-4xl mx-auto">
     <div class="bg-white rounded-xl shadow-sm">
         <div class="p-6 border-b border-gray-200">
-            <h2 class="text-lg font-semibold text-gray-800">Modifier la commande #{{ $commande->numero_commande }}</h2>
+            <h2 class="text-lg font-semibold text-gray-800">{{ __('Modifier la commande #') }}{{ $commande->numero_commande }}</h2>
         </div>
 
         <form method="POST" action="{{ route('commandes.update', $commande) }}" class="p-6">
@@ -18,9 +18,9 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Fournisseur</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Fournisseur') }}</label>
                     <select name="fournisseur_id" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                        <option value="">Sélectionnez un fournisseur</option>
+                        <option value="">{{ __('Sélectionnez un fournisseur') }}</option>
                         @foreach($fournisseurs as $fournisseur)
                             <option value="{{ $fournisseur->id }}" {{ $commande->fournisseur_id == $fournisseur->id ? 'selected' : '' }}>{{ $fournisseur->nom }}</option>
                         @endforeach
@@ -31,7 +31,7 @@
                 </div>
 
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date de réception prévue</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Date de réception prévue') }}</label>
                     <input type="date" name="date_reception_prevue" value="{{ $commande->date_reception_prevue ? $commande->date_reception_prevue->format('Y-m-d') : '' }}" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     @error('date_reception_prevue')
                         <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -41,14 +41,14 @@
 
             <div class="mt-8">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-800">Articles de la commande</h3>
+                    <h3 class="text-lg font-semibold text-gray-800">{{ __('Articles de la commande') }}</h3>
                     <button type="button" id="add-article-row" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                        + Ajouter un article
+                        +{{ __('Ajouter un article') }}
                     </button>
                 </div>
 
                 <div id="article-rows" class="space-y-4"></div>
-                <p class="mt-4 text-right font-semibold text-gray-800">Total calculé : <span id="commande-total">0.00</span> DH</p>
+                <p class="mt-4 text-right font-semibold text-gray-800">{{ __('Total calculé :') }} <span id="commande-total">0.00</span> DH</p>
 
                 @error('articles')
                     <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -56,8 +56,8 @@
             </div>
 
             <div class="mt-6">
-                <label class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-                <textarea name="notes" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Notes sur la commande...">{{ $commande->notes }}</textarea>
+                <label class="block text-sm font-medium text-gray-700 mb-2">{{ __('Notes') }}</label>
+                <textarea name="notes" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="{{ __('Notes sur la commande...') }}">{{ $commande->notes }}</textarea>
                 @error('notes')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -65,10 +65,10 @@
 
             <div class="mt-6 flex items-center justify-end space-x-4">
                 <a href="{{ route('commandes.show', $commande) }}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50">
-                    Annuler
+                    {{ __('Annuler') }}
                 </a>
                 <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium">
-                    Mettre à jour
+                    {{ __('Mettre à jour') }}
                 </button>
             </div>
         </form>

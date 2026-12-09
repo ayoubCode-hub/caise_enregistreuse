@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Ticket de Caisse - {{ $facture->numero_facture }}</title>
+    <title>{{ __('Ticket de Caisse -') }} {{ $facture->numero_facture }}</title>
     <style>
         body { font-family: 'Courier New', Courier, monospace; font-size: 12px; margin: 0; padding: 0; width: 80mm; }
         .ticket { padding: 10px; width: 100%; box-sizing: border-box; }
@@ -25,17 +25,17 @@
 <body>
     <div class="ticket">
         <div class="center">
-            <h2>MON MAGASIN</h2>
-            <p>123 Rue du Commerce<br>75000 Paris</p>
-            <p>Tél: 01 23 45 67 89</p>
+            <h2>{{ __('MON MAGASIN') }}</h2>
+            <p>{{ __('123 Rue du Commerce') }}<br>{{ __('75000 Paris') }}</p>
+            <p>{{ __('Tél: 01 23 45 67 89') }}</p>
         </div>
         
         <div class="divider"></div>
         
         <div>
-            <p>Ticket: {{ $facture->numero_facture }}</p>
-            <p>Date: {{ $facture->created_at->format('d/m/Y H:i') }}</p>
-            <p>Caissier: {{ $facture->user->name ?? 'Admin' }}</p>
+            <p>{{ __('Ticket:') }} {{ $facture->numero_facture }}</p>
+            <p>{{ __('Date:') }} {{ $facture->created_at->format('d/m/Y H:i') }}</p>
+            <p>{{ __('Caissier:') }} {{ $facture->user->name ?? 'Admin' }}</p>
         </div>
 
         <div class="divider"></div>
@@ -43,8 +43,8 @@
         <table>
             <thead>
                 <tr>
-                    <th class="left">Qté x Article</th>
-                    <th class="right">Total</th>
+                    <th class="left">{{ __('Qté x Article') }}</th>
+                    <th class="right">{{ __('Total') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -62,16 +62,16 @@
         <table>
             @if($facture->remise > 0)
             <tr>
-                <td class="left">Sous-total:</td>
+                <td class="left">{{ __('Sous-total:') }}</td>
                 <td class="right">{{ number_format($facture->montant_total, 2) }} DH</td>
             </tr>
             <tr>
-                <td class="left">Remise:</td>
+                <td class="left">{{ __('Remise:') }}</td>
                 <td class="right">-{{ number_format($facture->remise, 2) }} {{ $facture->type_remise === 'pourcentage' ? '%' : ' DH' }}</td>
             </tr>
             @endif
             <tr class="total-row">
-                <td class="left">NET À PAYER:</td>
+                <td class="left">{{ __('NET À PAYER:') }}</td>
                 <td class="right">{{ number_format($facture->montant_net, 2) }} DH</td>
             </tr>
         </table>
@@ -80,23 +80,23 @@
 
         <table>
             @if($facture->montant_especes > 0)
-            <tr><td class="left">Espèces:</td><td class="right">{{ number_format($facture->montant_especes, 2) }} DH</td></tr>
+            <tr><td class="left">{{ __('Espèces:') }}</td><td class="right">{{ number_format($facture->montant_especes, 2) }} DH</td></tr>
             @endif
             @if($facture->montant_carte > 0)
-            <tr><td class="left">Carte:</td><td class="right">{{ number_format($facture->montant_carte, 2) }} DH</td></tr>
+            <tr><td class="left">{{ __('Carte:') }}</td><td class="right">{{ number_format($facture->montant_carte, 2) }} DH</td></tr>
             @endif
             @if($facture->montant_cheque > 0)
-            <tr><td class="left">Chèque:</td><td class="right">{{ number_format($facture->montant_cheque, 2) }} DH</td></tr>
+            <tr><td class="left">{{ __('Chèque:') }}</td><td class="right">{{ number_format($facture->montant_cheque, 2) }} DH</td></tr>
             @endif
             @if($facture->monnaie_rendue > 0)
-            <tr><td class="left">Rendu:</td><td class="right">{{ number_format($facture->monnaie_rendue, 2) }} DH</td></tr>
+            <tr><td class="left">{{ __('Rendu:') }}</td><td class="right">{{ number_format($facture->monnaie_rendue, 2) }} DH</td></tr>
             @endif
         </table>
 
         <div class="divider"></div>
         <div class="center">
-            <p>Merci de votre visite !</p>
-            <p>A bientôt</p>
+            <p>{{ __('Merci de votre visite !') }}</p>
+            <p>{{ __('A bientôt') }}</p>
         </div>
     </div>
     @php

@@ -121,7 +121,7 @@ class FactureController extends Controller
         });
 
         return redirect()->route('factures.show', $facture->id)
-            ->with('success', 'Facture créée avec succès.');
+            ->with('success', __('Facture créée avec succès.'));
     }
 
     /**
@@ -141,7 +141,7 @@ class FactureController extends Controller
     public function edit(string $id)
     {
         $facture = Facture::with('ligneFactures.article')->findOrFail($id);
-        abort_if($facture->statut === 'annulee', 409, 'Une facture annulée ne peut pas être modifiée.');
+        abort_if($facture->statut === 'annulee', 409, __('Une facture annulée ne peut pas être modifiée.'));
 
         return view('factures.edit', compact('facture'));
     }
@@ -219,7 +219,7 @@ class FactureController extends Controller
         });
 
         return redirect()->route('factures.show', $id)
-            ->with('success', 'Facture mise à jour avec succès.');
+            ->with('success', __('Facture mise à jour avec succès.'));
     }
 
     /**
@@ -232,7 +232,7 @@ class FactureController extends Controller
                 ->whereKey($id)
                 ->lockForUpdate()
                 ->firstOrFail();
-            abort_if($facture->statut !== 'en_attente', 409, 'Seules les factures en attente peuvent être supprimées.');
+            abort_if($facture->statut !== 'en_attente', 409, __('Seules les factures en attente peuvent être supprimées.'));
 
             if (! $facture->est_mise_en_attente) {
                 foreach ($facture->ligneFactures as $ligne) {
@@ -247,7 +247,7 @@ class FactureController extends Controller
         });
 
         return redirect()->route('factures.index')
-            ->with('success', 'Facture supprimée avec succès.');
+            ->with('success', __('Facture supprimée avec succès.'));
     }
 
     /**
@@ -262,7 +262,7 @@ class FactureController extends Controller
         DB::transaction(function () use ($id, $validated) {
             $facture = Facture::whereKey($id)->lockForUpdate()->firstOrFail();
             $this->authorizeInvoice(request(), $facture);
-            abort_if($facture->statut === 'annulee', 409, 'Une facture annulée ne peut pas être payée.');
+            abort_if($facture->statut === 'annulee', 409, __('Une facture annulée ne peut pas être payée.'));
             $oldValues = $facture->toArray();
 
             if ($facture->statut !== 'payee') {
@@ -280,7 +280,7 @@ class FactureController extends Controller
         });
 
         return redirect()->route('factures.show', $id)
-            ->with('success', 'Facture marquée comme payée.');
+            ->with('success', __('Facture marquée comme payée.'));
     }
 
     private function authorizeInvoice(Request $request, Facture $facture): void

@@ -14,7 +14,7 @@
             </div>
             @if(session('pending_payment_id'))
                 <a href="{{ route('subscription.payment-reference', session('pending_payment_id')) }}" target="_blank" rel="noopener" class="inline-flex shrink-0 items-center justify-center rounded-lg bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800">
-                    Imprimer la référence
+                    {{ __('Imprimer la référence') }}
                 </a>
             @endif
         </div>
@@ -22,7 +22,7 @@
 
     @if($errors->any())
         <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-            <p class="font-semibold">Impossible de traiter la demande :</p>
+            <p class="font-semibold">{{ __('Impossible de traiter la demande :') }}</p>
             <ul class="mt-1.5 list-disc list-inside space-y-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -37,7 +37,7 @@
             <div>
                 <div class="flex items-center gap-3">
                     <span class="inline-flex items-center rounded-lg bg-emerald-100 px-3 py-1 text-sm font-bold uppercase tracking-wider text-emerald-800">
-                        Formule {{ ucfirst($organization->plan) }}
+                        {{ __('Formule') }} {{ ucfirst($organization->plan) }}
                     </span>
                     <span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $organization->isSubscriptionActive() ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
                         <span class="h-1.5 w-1.5 rounded-full {{ $organization->isSubscriptionActive() ? 'bg-emerald-500' : 'bg-rose-500' }}"></span>
@@ -47,16 +47,16 @@
                 <h2 class="mt-3 text-2xl font-bold tracking-tight text-slate-900">{{ $organization->name }}</h2>
                 <p class="mt-1 text-sm text-slate-500">
                     @if($organization->plan === 'trial')
-                        Période d'essai se terminant le <strong class="text-slate-800">{{ $organization->trial_ends_at ? $organization->trial_ends_at->format('d/m/Y') : '—' }}</strong>.
+                        {{ __("Période d'essai se terminant le") }} <strong class="text-slate-800">{{ $organization->trial_ends_at ? $organization->trial_ends_at->format('d/m/Y') : '—' }}</strong>.
                     @else
-                        Abonnement valide jusqu'au <strong class="text-slate-800">{{ $organization->subscription_ends_at ? $organization->subscription_ends_at->format('d/m/Y') : 'Illimité' }}</strong>.
+                        {{ __("Abonnement valide jusqu'au") }} <strong class="text-slate-800">{{ $organization->subscription_ends_at ? $organization->subscription_ends_at->format('d/m/Y') : __('Illimité') }}</strong>.
                     @endif
                 </p>
             </div>
             <div>
                 <a href="#plans-selection" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-                    Mettre à niveau ou renouveler
+                    {{ __('Mettre à niveau ou renouveler') }}
                 </a>
             </div>
         </div>
@@ -71,10 +71,10 @@
             <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-5">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Comptes Utilisateurs Actifs</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Comptes Utilisateurs Actifs') }}</p>
                         <p class="mt-1 text-2xl font-bold text-slate-900">
                             {{ $organization->current_users }}
-                            <span class="text-sm font-normal text-slate-500">/ {{ $isUnlimitedUsers ? 'Illimité' : $organization->max_users }} max</span>
+                            <span class="text-sm font-normal text-slate-500">{{ __('/ max') }}</span>
                         </p>
                     </div>
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
@@ -86,10 +86,10 @@
                         <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div class="h-full rounded-full transition-all duration-300 {{ $usersPercent >= 100 ? 'bg-rose-600' : ($usersPercent >= 80 ? 'bg-amber-500' : 'bg-emerald-600') }}" style="width: {{ $usersPercent }}%"></div>
                         </div>
-                        <p class="mt-1.5 text-right text-xs font-medium text-slate-500">{{ $usersPercent }}% du quota utilisé</p>
+                        <p class="mt-1.5 text-right text-xs font-medium text-slate-500">{{ $usersPercent }}{{ __('% du quota utilisé') }}</p>
                     </div>
                 @else
-                    <p class="mt-4 text-xs font-medium text-emerald-700">✓ Aucun plafond d'utilisateurs imposé sur votre formule.</p>
+                    <p class="mt-4 text-xs font-medium text-emerald-700">{{ __('✓ Aucun plafond d\'utilisateurs imposé sur votre formule.') }}</p>
                 @endif
             </div>
 
@@ -101,10 +101,10 @@
             <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-5">
                 <div class="flex items-center justify-between">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Terminaux de Caisse</p>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Terminaux de Caisse') }}</p>
                         <p class="mt-1 text-2xl font-bold text-slate-900">
                             {{ $organization->current_terminals }}
-                            <span class="text-sm font-normal text-slate-500">/ {{ $isUnlimitedTerminals ? 'Illimité' : $organization->max_terminals }} max</span>
+                            <span class="text-sm font-normal text-slate-500">{{ __('/ max') }}</span>
                         </p>
                     </div>
                     <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-purple-100 text-purple-700">
@@ -116,10 +116,10 @@
                         <div class="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
                             <div class="h-full rounded-full transition-all duration-300 {{ $terminalsPercent >= 100 ? 'bg-rose-600' : 'bg-emerald-600' }}" style="width: {{ $terminalsPercent }}%"></div>
                         </div>
-                        <p class="mt-1.5 text-right text-xs font-medium text-slate-500">{{ $terminalsPercent }}% du quota utilisé</p>
+                        <p class="mt-1.5 text-right text-xs font-medium text-slate-500">{{ $terminalsPercent }}{{ __('% du quota utilisé') }}</p>
                     </div>
                 @else
-                    <p class="mt-4 text-xs font-medium text-emerald-700">✓ Terminaux illimités sur votre formule.</p>
+                    <p class="mt-4 text-xs font-medium text-emerald-700">{{ __('✓ Terminaux illimités sur votre formule.') }}</p>
                 @endif
             </div>
         </div>
@@ -128,8 +128,8 @@
     <!-- Choix des Formules & Règlement -->
     <div id="plans-selection" class="space-y-6">
         <div>
-            <h3 class="text-xl font-bold tracking-tight text-slate-900">Choisissez votre formule et durée</h3>
-            <p class="mt-1 text-sm text-slate-500">Le montant est calculé selon la formule et la durée. L’abonnement sera activé après vérification du paiement.</p>
+            <h3 class="text-xl font-bold tracking-tight text-slate-900">{{ __('Choisissez votre formule et durée') }}</h3>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Le montant est calculé selon la formule et la durée. L’abonnement sera activé après vérification du paiement.') }}</p>
         </div>
 
         <form action="{{ route('subscription.pay') }}" method="POST" class="space-y-6">
@@ -151,12 +151,12 @@
 
                         <div class="my-6">
                             <span class="text-3xl font-extrabold text-slate-900">{{ number_format($plan['price'], 0, ',', ' ') }}</span>
-                            <span class="text-sm font-medium text-slate-500">DH / mois</span>
+                            <span class="text-sm font-medium text-slate-500">{{ __('DH / mois') }}</span>
                             @if(!empty($plan['popular']))
-                                <span class="ml-2 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">Recommandé</span>
+                                <span class="ml-2 inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-800">{{ __('Recommandé') }}</span>
                             @endif
                             @if($isCurrent)
-                                <span class="ml-2 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">Actuel</span>
+                                <span class="ml-2 inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-700">{{ __('Actuel') }}</span>
                             @endif
                         </div>
 
@@ -174,47 +174,47 @@
 
             <!-- Paramètres de règlement -->
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h4 class="text-base font-bold text-slate-900">Modalités de la transaction</h4>
+                <h4 class="text-base font-bold text-slate-900">{{ __('Modalités de la transaction') }}</h4>
                 <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                        <label for="duration_months" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Durée de l'engagement</label>
+                        <label for="duration_months" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">{{ __('Durée de l\'engagement') }}</label>
                         <select id="duration_months" name="duration_months" required class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
-                            <option value="1" @selected(old('duration_months') == 1)>1 Mois</option>
-                            <option value="3" @selected(old('duration_months') == 3)>3 Mois</option>
-                            <option value="6" @selected(old('duration_months') == 6)>6 Mois</option>
+                            <option value="1" @selected(old('duration_months') == 1)>{{ __('1 Mois') }}</option>
+                            <option value="3" @selected(old('duration_months') == 3)>{{ __('3 Mois') }}</option>
+                            <option value="6" @selected(old('duration_months') == 6)>{{ __('6 Mois') }}</option>
                             <option value="12" @selected(old('duration_months', 12) == 12)>12 Mois (Annuel)</option>
                         </select>
                     </div>
 
                     <div>
-                        <p class="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">Mode de paiement</p>
+                        <p class="mb-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">{{ __('Mode de paiement') }}</p>
                         <input type="hidden" name="payment_method" value="cash_plus">
                         <div class="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-800">
-                            Paiement en espèces chez Cash Plus
+                            {{ __('Paiement en espèces chez Cash Plus') }}
                         </div>
                     </div>
 
                     <div>
                         <label for="notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Note (optionnelle)</label>
-                        <input id="notes" type="text" name="notes" value="{{ old('notes') }}" placeholder="Information complémentaire" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
+                        <input id="notes" type="text" name="notes" value="{{ old('notes') }}" placeholder="{{ __('Information complémentaire') }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10">
                     </div>
                 </div>
 
                 <div class="mt-6 flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p class="text-sm font-bold text-emerald-950">Montant à régler chez Cash Plus</p>
-                        <p class="mt-0.5 text-xs text-emerald-800">Référence interne générée après l’enregistrement de la demande.</p>
+                        <p class="text-sm font-bold text-emerald-950">{{ __('Montant à régler chez Cash Plus') }}</p>
+                        <p class="mt-0.5 text-xs text-emerald-800">{{ __('Référence interne générée après l’enregistrement de la demande.') }}</p>
                     </div>
                     <p class="text-2xl font-black text-emerald-800"><span id="payment-amount">—</span> <span class="text-sm">MAD</span></p>
                 </div>
 
                 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-t border-slate-100 pt-5">
                     <p class="text-xs text-slate-500">
-                        Après vérification du montant reçu sur le compte Cash Plus, le super-administrateur activera votre abonnement.
+                        {{ __('Après vérification du montant reçu sur le compte Cash Plus, le super-administrateur activera votre abonnement.') }}
                     </p>
                     <button type="submit" class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2">
                         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 2h9l5 5v15H4V2h2zm2 0v6h8V2M8 22v-8h8v8"/></svg>
-                        Enregistrer et obtenir la référence
+                        {{ __('Enregistrer et obtenir la référence') }}
                     </button>
                 </div>
             </div>
@@ -224,22 +224,22 @@
     <!-- Historique des Transactions de cette organisation -->
     <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-5">
-            <h3 class="text-base font-bold text-slate-900">Historique des transactions & règlements</h3>
-            <p class="mt-1 text-sm text-slate-500">Toutes les opérations enregistrées pour le compte de votre organisation.</p>
+            <h3 class="text-base font-bold text-slate-900">{{ __('Historique des transactions & règlements') }}</h3>
+            <p class="mt-1 text-sm text-slate-500">{{ __('Toutes les opérations enregistrées pour le compte de votre organisation.') }}</p>
         </div>
 
         <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-slate-100">
                 <thead class="bg-slate-50/80">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Référence</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Formule</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Période</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Montant</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Méthode</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Statut</th>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Référence</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Référence') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Date') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Formule') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Période') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Montant') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Méthode') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Statut') }}</th>
+                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Référence') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -260,7 +260,7 @@
                             </td>
                             <td class="whitespace-nowrap px-6 py-4">
                                 @if($payment->payment_method === 'cash_plus')
-                                    <a href="{{ route('subscription.payment-reference', $payment->id) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">Imprimer</a>
+                                    <a href="{{ route('subscription.payment-reference', $payment->id) }}" target="_blank" rel="noopener" class="text-xs font-semibold text-emerald-700 hover:underline">{{ __('Imprimer') }}</a>
                                 @else
                                     <span class="text-xs text-slate-400">—</span>
                                 @endif
@@ -269,7 +269,7 @@
                     @empty
                         <tr>
                             <td colspan="8" class="px-6 py-8 text-center text-sm text-slate-500">
-                                Aucune transaction enregistrée pour le moment.
+                                {{ __('Aucune transaction enregistrée pour le moment.') }}
                             </td>
                         </tr>
                     @endforelse

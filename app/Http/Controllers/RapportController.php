@@ -132,7 +132,7 @@ class RapportController extends Controller
         $session = CaisseSession::with('factures.ligneFactures.article', 'user')->findOrFail($caisseSessionId);
 
         if ($session->statut !== 'fermee') {
-            return back()->with('error', 'Le rapport de fin de journée n\'est disponible que pour les sessions fermées');
+            return back()->with('error', __('Le rapport de fin de journée n\'est disponible que pour les sessions fermées'));
         }
 
         return view('rapports.fin_de_journee', compact('session'));

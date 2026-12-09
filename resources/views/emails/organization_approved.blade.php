@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Organisation Activée</title>
+    <title>{{ __('Organisation Activée') }}</title>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f8fafc; color: #1e293b; margin: 0; padding: 24px; }
         .container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 32px; }
@@ -19,40 +19,40 @@
 <body>
     <div class="container">
         <div class="header">
-            <div class="logo-title">CaissePro</div>
-            <p style="margin: 4px 0 0; color: #64748b; font-size: 14px;">Plateforme de gestion de caisse et magasin</p>
+            <div class="logo-title">{{ __('CaissePro') }}</div>
+            <p style="margin: 4px 0 0; color: #64748b; font-size: 14px;">{{ __('Plateforme de gestion de caisse et magasin') }}</p>
         </div>
 
         <div class="content">
-            <p>Bonjour <strong>{{ $admin->name }}</strong>,</p>
+            <p>{{ __('Bonjour') }} <strong>{{ $admin->name }}</strong>,</p>
 
-            <p>Bonne nouvelle ! Votre organisation <strong>{{ $organization->name }}</strong> vient d'être <strong>validée et activée</strong> par le superviseur de la plateforme.</p>
+            <p>{{ __('Bonne nouvelle ! Votre organisation') }} <strong>{{ $organization->name }}</strong> {{ __('vient d\'être') }} <strong>{{ __('validée et activée') }}</strong> {{ __('par le superviseur de la plateforme.') }}</p>
 
             <div class="box">
-                <p style="margin: 0 0 8px;"><strong>Statut :</strong> <span class="badge">Actif</span></p>
-                <p style="margin: 0 0 8px;"><strong>Organisation :</strong> {{ $organization->name }} ({{ $organization->slug }})</p>
-                <p style="margin: 0 0 8px;"><strong>Période d'essai :</strong> 14 jours gratuits</p>
-                <p style="margin: 0;"><strong>Identifiant de connexion :</strong> {{ $admin->email }}</p>
+                <p style="margin: 0 0 8px;"><strong>{{ __('Statut :') }}</strong> <span class="badge">{{ __('Actif') }}</span></p>
+                <p style="margin: 0 0 8px;"><strong>{{ __('Organisation :') }}</strong> {{ $organization->name }} ({{ $organization->slug }})</p>
+                <p style="margin: 0 0 8px;"><strong>{{ __('Période d\'essai :') }}</strong> {{ __('14 jours gratuits') }}</p>
+                <p style="margin: 0;"><strong>{{ __('Identifiant de connexion :') }}</strong> {{ $admin->email }}</p>
             </div>
 
             <p style="text-align: center;">
-                <a href="{{ route('login', ['espace' => 'caisse']) }}" class="btn">Accéder à mon espace CaissePro</a>
+                <a href="{{ route('login', ['espace' => 'caisse']) }}" class="btn">{{ __('Accéder à mon espace CaissePro') }}</a>
             </p>
 
-            <p>Vous pouvez dès maintenant commencer à :</p>
+            <p>{{ __('Vous pouvez dès maintenant commencer à :') }}</p>
             <ul>
-                <li>Créer vos articles, catégories et prix</li>
-                <li>Ouvrir vos premières sessions de caisse</li>
-                <li>Enregistrer vos caissiers et gérants</li>
+                <li>{{ __('Créer vos articles, catégories et prix') }}</li>
+                <li>{{ __('Ouvrir vos premières sessions de caisse') }}</li>
+                <li>{{ __('Enregistrer vos caissiers et gérants') }}</li>
             </ul>
 
-            <p>Bienvenue parmi nous !</p>
+            <p>{{ __('Bienvenue parmi nous !') }}</p>
 
-            <p style="margin-top: 24px;">Cordialement,<br><strong>L'équipe CaissePro</strong></p>
+            <p style="margin-top: 24px;">{{ __('Cordialement,') }}<br><strong>{{ __('L\'équipe CaissePro') }}</strong></p>
         </div>
 
         <div class="footer">
-            Cet email a été envoyé automatiquement, merci de ne pas y répondre directement.
+            {{ __('Cet email a été envoyé automatiquement, merci de ne pas y répondre directement.') }}
         </div>
     </div>
 </body>

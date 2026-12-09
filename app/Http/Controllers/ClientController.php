@@ -57,7 +57,7 @@ class ClientController extends Controller
 
         AuditLog::log('create', 'clients', $client->id, null, $client->toArray(), 'Création client');
 
-        return redirect()->route('clients.index')->with('success', 'Client créé avec succès');
+        return redirect()->route('clients.index')->with('success', __('Client créé avec succès'));
     }
 
     public function show(Client $client)
@@ -89,13 +89,13 @@ class ClientController extends Controller
 
         AuditLog::log('update', 'clients', $client->id, $oldValues, $client->toArray(), 'Modification client');
 
-        return redirect()->route('clients.index')->with('success', 'Client mis à jour avec succès');
+        return redirect()->route('clients.index')->with('success', __('Client mis à jour avec succès'));
     }
 
     public function destroy(Client $client)
     {
         if ($client->factures()->exists()) {
-            return back()->with('error', 'Ce client possède un historique de factures. Désactivez-le au lieu de le supprimer.');
+            return back()->with('error', __('Ce client possède un historique de factures. Désactivez-le au lieu de le supprimer.'));
         }
 
         $oldValues = $client->toArray();
@@ -103,7 +103,7 @@ class ClientController extends Controller
 
         AuditLog::log('delete', 'clients', $client->id, $oldValues, null, 'Suppression client');
 
-        return redirect()->route('clients.index')->with('success', 'Client supprimé avec succès');
+        return redirect()->route('clients.index')->with('success', __('Client supprimé avec succès'));
     }
 
     public function ajouterPoints(Request $request, Client $client)
@@ -124,12 +124,12 @@ class ClientController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Points ajoutés avec succès.',
+                'message' => __('Points ajoutés avec succès.'),
                 'points_fidelite' => $pointsTotal,
             ]);
         }
 
-        return back()->with('success', 'Points ajoutés avec succès');
+        return back()->with('success', __('Points ajoutés avec succès'));
     }
 
     public function deduirePoints(Request $request, Client $client)
@@ -155,22 +155,22 @@ class ClientController extends Controller
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Points insuffisants.',
+                    'message' => __('Points insuffisants.'),
                 ], 422);
             }
 
-            return back()->with('error', 'Points insuffisants');
+            return back()->with('error', __('Points insuffisants'));
         }
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Points déduits avec succès.',
+                'message' => __('Points déduits avec succès.'),
                 'points_fidelite' => $result,
             ]);
         }
 
-        return back()->with('success', 'Points déduits avec succès');
+        return back()->with('success', __('Points déduits avec succès'));
     }
 
     public function ajouterCredit(Request $request, Client $client)
@@ -193,7 +193,7 @@ class ClientController extends Controller
             );
         });
 
-        return back()->with('success', 'Crédit ajouté avec succès');
+        return back()->with('success', __('Crédit ajouté avec succès'));
     }
 
     public function search(Request $request)

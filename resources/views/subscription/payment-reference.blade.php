@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Référence de paiement {{ $payment->reference }}</title>
+    <title>{{ __('Référence de paiement') }} {{ $payment->reference }}</title>
     <style>
         body { font-family: Arial, sans-serif; color: #0f172a; margin: 0; background: #f1f5f9; }
         .receipt { max-width: 640px; margin: 40px auto; padding: 32px; background: white; border: 1px solid #cbd5e1; border-radius: 16px; }
@@ -20,16 +20,16 @@
 </head>
 <body>
     <main class="receipt">
-        <p class="muted">Demande de règlement d’abonnement</p>
-        <h1>Référence de paiement</h1>
-        <p><strong>Organisation :</strong> {{ $payment->organization->name }}</p>
-        <p><strong>Formule :</strong> {{ ucfirst($payment->plan) }} — {{ $payment->duration_months }} mois</p>
+        <p class="muted">{{ __('Demande de règlement d’abonnement') }}</p>
+        <h1>{{ __('Référence de paiement') }}</h1>
+        <p><strong>{{ __('Organisation :') }}</strong> {{ $payment->organization->name }}</p>
+        <p><strong>{{ __('Formule :') }}</strong> {{ ucfirst($payment->plan) }} —{{ __('mois') }}</p>
         <p class="amount">{{ number_format((float) $payment->amount, 2, ',', ' ') }} {{ $payment->currency }}</p>
         <div class="reference">{{ $payment->reference }}</div>
-        <p><strong>Référence interne :</strong> présentez-la lors du règlement chez Cash Plus afin que le paiement puisse être rapproché de votre organisation.</p>
-        <p class="muted"><strong>Important :</strong> cette référence est interne à l’application. Ce document n’est pas une confirmation de paiement. L’abonnement sera activé après vérification de la réception des fonds.</p>
-        <p class="muted">Émis le {{ $payment->created_at->format('d/m/Y à H:i') }}</p>
-        <button type="button" onclick="window.print()">Imprimer la référence</button>
+        <p><strong>{{ __('Référence interne :') }}</strong> {{ __('présentez-la lors du règlement chez Cash Plus afin que le paiement puisse être rapproché de votre organisation.') }}</p>
+        <p class="muted"><strong>{{ __('Important :') }}</strong> {{ __('cette référence est interne à l’application. Ce document n’est pas une confirmation de paiement. L’abonnement sera activé après vérification de la réception des fonds.') }}</p>
+        <p class="muted">{{ __('Émis le') }} {{ $payment->created_at->format('d/m/Y à H:i') }}</p>
+        <button type="button" onclick="window.print()">{{ __('Imprimer la référence') }}</button>
     </main>
 </body>
 </html>

@@ -16,10 +16,10 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span>Modifier</span>
+                        <span>{{ __('Modifier') }}</span>
                     </a>
                     <a href="{{ route('fournisseurs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-800 px-4 py-2 rounded-lg font-medium transition-colors">
-                        Retour
+                        {{ __('Retour') }}
                     </a>
                 </div>
             </div>
@@ -30,41 +30,41 @@
                 <!-- Informations contact -->
                 <div class="space-y-4">
                     <div>
-                        <p class="text-sm text-gray-500">Personne de contact</p>
+                        <p class="text-sm text-gray-500">{{ __('Personne de contact') }}</p>
                         <p class="text-gray-800">{{ $fournisseur->contact ?? 'Non renseigné' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Téléphone</p>
+                        <p class="text-sm text-gray-500">{{ __('Téléphone') }}</p>
                         <p class="text-gray-800">{{ $fournisseur->telephone ?? 'Non renseigné' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Email</p>
+                        <p class="text-sm text-gray-500">{{ __('Email') }}</p>
                         <p class="text-gray-800">{{ $fournisseur->email ?? 'Non renseigné' }}</p>
                     </div>
 
                     <div>
-                        <p class="text-sm text-gray-500">Adresse</p>
+                        <p class="text-sm text-gray-500">{{ __('Adresse') }}</p>
                         <p class="text-gray-800">{{ $fournisseur->adresse ?? 'Non renseignée' }}</p>
                     </div>
 
                     @if($fournisseur->notes)
                         <div>
-                            <p class="text-sm text-gray-500">Notes</p>
+                            <p class="text-sm text-gray-500">{{ __('Notes') }}</p>
                             <p class="text-gray-800">{{ $fournisseur->notes }}</p>
                         </div>
                     @endif
 
                     <div>
-                        <p class="text-sm text-gray-500">Statut</p>
+                        <p class="text-sm text-gray-500">{{ __('Statut') }}</p>
                         @if($fournisseur->is_actif)
                             <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                Actif
+                                {{ __('Actif') }}
                             </span>
                         @else
                             <span class="px-3 py-1 inline-flex text-sm leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                Inactif
+                                {{ __('Inactif') }}
                             </span>
                         @endif
                     </div>
@@ -72,14 +72,14 @@
 
                 <!-- Statistiques -->
                 <div class="bg-orange-50 rounded-lg p-6">
-                    <h3 class="text-lg font-semibold text-orange-800 mb-4">Statistiques</h3>
+                    <h3 class="text-lg font-semibold text-orange-800 mb-4">{{ __('Statistiques') }}</h3>
                     <div class="space-y-4">
                         <div>
-                            <p class="text-sm text-orange-600">Articles fournis</p>
+                            <p class="text-sm text-orange-600">{{ __('Articles fournis') }}</p>
                             <p class="text-3xl font-bold text-orange-900">{{ $fournisseur->articles->count() }}</p>
                         </div>
                         <div>
-                            <p class="text-sm text-orange-600">Commandes</p>
+                            <p class="text-sm text-orange-600">{{ __('Commandes') }}</p>
                             <p class="text-2xl font-bold text-orange-900">{{ $fournisseur->commandes->count() }}</p>
                         </div>
                     </div>
@@ -88,7 +88,7 @@
 
             <!-- Articles fournis -->
             <div class="mt-8 pt-6 border-t border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Articles fournis</h3>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Articles fournis') }}</h3>
                 @if($fournisseur->articles->count() > 0)
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         @foreach($fournisseur->articles as $article)
@@ -112,13 +112,13 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="text-gray-500 text-center py-4">Aucun article fourni</p>
+                    <p class="text-gray-500 text-center py-4">{{ __('Aucun article fourni') }}</p>
                 @endif
             </div>
 
             <!-- Commandes -->
             <div class="mt-8 pt-6 border-t border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-800 mb-4">Commandes récentes</h3>
+                <h3 class="text-lg font-semibold text-gray-800 mb-4">{{ __('Commandes récentes') }}</h3>
                 @if($fournisseur->commandes->count() > 0)
                     <div class="space-y-3">
                         @foreach($fournisseur->commandes->take(5) as $commande)
@@ -137,7 +137,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="text-gray-500 text-center py-4">Aucune commande</p>
+                    <p class="text-gray-500 text-center py-4">{{ __('Aucune commande') }}</p>
                 @endif
             </div>
         </div>

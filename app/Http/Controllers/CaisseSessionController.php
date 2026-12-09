@@ -80,7 +80,7 @@ class CaisseSessionController extends Controller
 
         AuditLog::log('create', 'caisse_sessions', $session->id, null, $session->toArray(), 'Ouverture caisse');
 
-        return redirect()->route('caisse-sessions.show', $session)->with('success', 'Caisse ouverte avec succès');
+        return redirect()->route('caisse-sessions.show', $session)->with('success', __('Caisse ouverte avec succès'));
     }
 
     public function show(CaisseSession $session)
@@ -101,7 +101,7 @@ class CaisseSessionController extends Controller
 
         DB::transaction(function () use ($session, $validated) {
             $session = CaisseSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
-            abort_if($session->statut !== 'ouverte', 409, 'Cette session est déjà fermée.');
+            abort_if($session->statut !== 'ouverte', 409, __('Cette session est déjà fermée.'));
 
             $session->calculerTotals();
             $session->fermer($validated['fond_final']);
@@ -113,7 +113,7 @@ class CaisseSessionController extends Controller
             AuditLog::log('update', 'caisse_sessions', $session->id, null, $session->toArray(), 'Fermeture caisse');
         });
 
-        return redirect()->route('caisse-sessions.show', $session)->with('success', 'Caisse fermée avec succès');
+        return redirect()->route('caisse-sessions.show', $session)->with('success', __('Caisse fermée avec succès'));
     }
 
     public function rapport(CaisseSession $session)
@@ -144,7 +144,7 @@ class CaisseSessionController extends Controller
 
         DB::transaction(function () use ($session, $request, $validated) {
             $session = CaisseSession::whereKey($session->id)->lockForUpdate()->firstOrFail();
-            abort_if($session->statut !== 'ouverte', 409, 'La session de caisse est fermée.');
+            abort_if($session->statut !== 'ouverte', 409, __('La session de caisse est fermée.'));
 
             $mouvement = $session->mouvements()->create([
                 'user_id' => $request->user()->id,
@@ -155,7 +155,7 @@ class CaisseSessionController extends Controller
             AuditLog::log('create', 'mouvement_caisses', $mouvement->id, null, $mouvement->toArray(), 'Mouvement de caisse');
         });
 
-        return response()->json(['success' => true, 'message' => 'Mouvement enregistré avec succès.']);
+        return response()->json(['success' => true, 'message' => __('Mouvement enregistré avec succès.')]);
     }
 
     private function authorizeSession(Request $request, CaisseSession $session): void

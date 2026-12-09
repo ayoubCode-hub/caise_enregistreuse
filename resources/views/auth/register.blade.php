@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Créer un compte Organisation - Caisse Pro</title>
+    <title>{{ __('Créer un compte Organisation - Caisse Pro') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col justify-between py-8 px-4 sm:px-6">
@@ -13,7 +13,7 @@
             <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
             </svg>
-            <span>Retour à l'accueil</span>
+            <span>{{ __('Retour à l\'accueil') }}</span>
         </a>
 
         <!-- Language switcher -->
@@ -21,9 +21,9 @@
             @csrf
             <label class="sr-only" for="register-locale">{{ __('Language') }}</label>
             <select id="register-locale" name="locale" onchange="this.form.submit()" class="text-xs font-medium rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
-                <option value="fr" @selected(app()->getLocale() === 'fr')>Français</option>
+                <option value="fr" @selected(app()->getLocale() === 'fr')>{{ __('Français') }}</option>
                 <option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option>
-                <option value="en" @selected(app()->getLocale() === 'en')>English</option>
+                <option value="en" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
             </select>
         </form>
     </header>
@@ -38,10 +38,10 @@
                 </svg>
             </div>
             <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-                Inscrivez votre organisation
+                {{ __('Inscrivez votre organisation') }}
             </h1>
             <p class="text-xs sm:text-sm text-gray-600 max-w-md mx-auto mt-1.5">
-                Créez votre espace de point de vente et profitez immédiatement de <span class="font-bold text-emerald-700">14 jours d'essai gratuit</span>, sans engagement.
+                {{ __('Créez votre espace de point de vente et profitez immédiatement de') }} <span class="font-bold text-emerald-700">{{ __('14 jours d\'essai gratuit') }}</span>{{ __(', sans engagement.') }}
             </p>
         </div>
 
@@ -56,7 +56,7 @@
             <!-- Global error alert -->
             @if($errors->any())
                 <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-3.5 text-xs sm:text-sm text-red-700" role="alert">
-                    <p class="font-bold mb-1">Veuillez corriger les informations suivantes :</p>
+                    <p class="font-bold mb-1">{{ __('Veuillez corriger les informations suivantes :') }}</p>
                     <ul class="list-disc list-inside space-y-0.5">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -72,13 +72,13 @@
                 <div>
                     <div class="flex items-center space-x-2 rtl:space-x-reverse border-b border-gray-200 pb-2 mb-4">
                         <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center">1</span>
-                        <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Votre commerce / Organisation</h2>
+                        <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">{{ __('Votre commerce / Organisation') }}</h2>
                     </div>
 
                     <div class="space-y-4">
                         <div>
                             <label for="organization_name" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Nom du magasin / de l'organisation <span class="text-red-500">*</span>
+                                {{ __('Nom du magasin / de l\'organisation') }} <span class="text-red-500">*</span>
                             </label>
                             <input id="organization_name"
                                    type="text"
@@ -86,14 +86,14 @@
                                    value="{{ old('organization_name') }}"
                                    autocomplete="organization"
                                    required
-                                   placeholder="Ex: Supermarché Atlas, Boutique Al Amal..."
+                                   placeholder="{{ __('Ex: Supermarché Atlas, Boutique Al Amal...') }}"
                                    class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="organization_email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Email de contact <span class="text-red-500">*</span>
+                                    {{ __('Email de contact') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input id="organization_email"
                                        type="email"
@@ -108,7 +108,7 @@
 
                             <div>
                                 <label for="phone" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Numéro de téléphone
+                                    {{ __('Numéro de téléphone') }}
                                 </label>
                                 <input id="phone"
                                        type="tel"
@@ -123,27 +123,27 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="city" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Ville
+                                    {{ __('Ville') }}
                                 </label>
                                 <input id="city"
                                        type="text"
                                        name="city"
                                        value="{{ old('city') }}"
                                        autocomplete="address-level2"
-                                       placeholder="Ex: Casablanca, Rabat, Marrakech..."
+                                       placeholder="{{ __('Ex: Casablanca, Rabat, Marrakech...') }}"
                                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                             </div>
 
                             <div>
                                 <label for="address" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Adresse
+                                    {{ __('Adresse') }}
                                 </label>
                                 <input id="address"
                                        type="text"
                                        name="address"
                                        value="{{ old('address') }}"
                                        autocomplete="street-address"
-                                       placeholder="Ex: 123 Boulevard Mohammed V"
+                                       placeholder="{{ __('Ex: 123 Boulevard Mohammed V') }}"
                                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                             </div>
                         </div>
@@ -154,14 +154,14 @@
                 <div>
                     <div class="flex items-center space-x-2 rtl:space-x-reverse border-b border-gray-200 pb-2 mb-4">
                         <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold flex items-center justify-center">2</span>
-                        <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">Compte Administrateur du Magasin</h2>
+                        <h2 class="text-sm font-bold text-gray-900 uppercase tracking-wider">{{ __('Compte Administrateur du Magasin') }}</h2>
                     </div>
 
                     <div class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="admin_name" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Nom &amp; Prénom <span class="text-red-500">*</span>
+                                    {{ __('Nom & Prénom') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input id="admin_name"
                                        type="text"
@@ -169,13 +169,13 @@
                                        value="{{ old('admin_name') }}"
                                        autocomplete="name"
                                        required
-                                       placeholder="Ahmed Benali"
+                                       placeholder="{{ __('Ahmed Benali') }}"
                                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                             </div>
 
                             <div>
                                 <label for="admin_email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Email de connexion <span class="text-red-500">*</span>
+                                    {{ __('Email de connexion') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input id="admin_email"
                                        type="email"
@@ -192,7 +192,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label for="password" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Mot de passe <span class="text-red-500">*</span>
+                                    {{ __('Mot de passe') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input id="password"
                                        type="password"
@@ -200,13 +200,13 @@
                                        autocomplete="new-password"
                                        required
                                        minlength="8"
-                                       placeholder="Au moins 8 caractères"
+                                       placeholder="{{ __('Au moins 8 caractères') }}"
                                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                             </div>
 
                             <div>
                                 <label for="password_confirmation" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                    Confirmer le mot de passe <span class="text-red-500">*</span>
+                                    {{ __('Confirmer le mot de passe') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input id="password_confirmation"
                                        type="password"
@@ -214,7 +214,7 @@
                                        autocomplete="new-password"
                                        required
                                        minlength="8"
-                                       placeholder="Répétez le mot de passe"
+                                       placeholder="{{ __('Répétez le mot de passe') }}"
                                        class="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:border-emerald-600 transition-colors">
                             </div>
                         </div>
@@ -226,21 +226,21 @@
                     <svg class="w-4 h-4 text-emerald-700 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
-                    <span>L'inscription comprend 14 jours d'accès complet à la caisse, la gestion des stocks, la fidélité client et la création de comptes caissiers. Aucune carte bancaire requise.</span>
+                    <span>{{ __('L\'inscription comprend 14 jours d\'accès complet à la caisse, la gestion des stocks, la fidélité client et la création de comptes caissiers. Aucune carte bancaire requise.') }}</span>
                 </div>
 
                 <!-- Submit Button -->
                 <button type="submit"
                         class="w-full py-3 px-4 rounded-lg text-sm font-semibold text-white bg-emerald-700 hover:bg-emerald-800 shadow-sm transition-colors">
-                    Créer mon organisation &amp; Démarrer l'essai gratuit
+                    {{ __('Créer mon organisation & Démarrer l\'essai gratuit') }}
                 </button>
             </form>
 
             <!-- Already have an account link -->
             <div class="mt-6 pt-5 border-t border-gray-100 text-center text-xs text-gray-600">
-                <span>Vous possédez déjà un compte ?</span>
+                <span>{{ __('Vous possédez déjà un compte ?') }}</span>
                 <a href="{{ route('login') }}" class="font-bold text-emerald-700 hover:text-emerald-800 ml-1 rtl:mr-1 transition-colors">
-                    Connectez-vous ici
+                    {{ __('Connectez-vous ici') }}
                 </a>
             </div>
         </div>

@@ -169,5 +169,8 @@
     "Add user": "Ajouter un utilisateur",
     "Manage account details, role, access, and password.": "Gérez les informations, le rôle, l’accès et le mot de passe du compte.",
     "User management": "Gestion des utilisateurs",
-    "Create accounts and manage roles, access, and passwords.": "Créez les comptes et gérez les rôles, les accès et les mots de passe."
+    "Create accounts and manage roles, access, and passwords.": "Créez les comptes et gérez les rôles, les accès et les mots de passe.",
+    "Add a new product to your catalog": "Ajoutez un nouveau produit à votre catalogue",
+    "Edit product": "Modifier le produit",
+    "No receipt is available to print.": "Aucun ticket n’est disponible pour l’impression."
 }

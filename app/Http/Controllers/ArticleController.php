@@ -57,6 +57,8 @@ class ArticleController extends Controller
      */
     public function store(Request $request)
     {
+        $this->normalizeImageUrl($request);
+
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -69,7 +71,7 @@ class ArticleController extends Controller
             'code_barre' => 'required|string|max:50|unique:articles,code_barre',
             'fournisseur_id' => 'nullable|exists:fournisseurs,id',
             'is_actif' => 'boolean',
-            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'image_url' => ['nullable', 'url:http,https', 'max:2048'],
         ]);
 
@@ -80,7 +82,7 @@ class ArticleController extends Controller
         AuditLog::log('create', 'articles', $article->id, null, $article->toArray(), 'Création article');
 
         return redirect()->route('articles.index')
-            ->with('success', 'Article créé avec succès.');
+            ->with('success', __('Article créé avec succès.'));
     }
 
     /**
@@ -113,6 +115,8 @@ class ArticleController extends Controller
     {
         $article = Article::findOrFail($id);
 
+        $this->normalizeImageUrl($request);
+
         $validated = $request->validate([
             'nom' => 'required|string|max:255',
             'description' => 'nullable|string',
@@ -125,7 +129,7 @@ class ArticleController extends Controller
             'code_barre' => 'required|string|max:50|unique:articles,code_barre,'.$id,
             'fournisseur_id' => 'nullable|exists:fournisseurs,id',
             'is_actif' => 'boolean',
-            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:2048'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
             'image_url' => ['nullable', 'url:http,https', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],
         ]);
@@ -145,7 +149,7 @@ class ArticleController extends Controller
         AuditLog::log('update', 'articles', $article->id, $oldValues, $article->toArray(), 'Modification article');
 
         return redirect()->route('articles.index')
-            ->with('success', 'Article mis à jour avec succès.');
+            ->with('success', __('Article mis à jour avec succès.'));
     }
 
     /**
@@ -155,7 +159,7 @@ class ArticleController extends Controller
     {
         $article = Article::findOrFail($id);
         if ($article->ligneFactures()->exists() || $article->commandeArticles()->exists()) {
-            return back()->with('error', 'Cet article possède un historique de ventes ou de commandes. Désactivez-le au lieu de le supprimer.');
+            return back()->with('error', __('Cet article possède un historique de ventes ou de commandes. Désactivez-le au lieu de le supprimer.'));
         }
         $oldValues = $article->toArray();
         $article->delete();
@@ -163,7 +167,7 @@ class ArticleController extends Controller
         AuditLog::log('delete', 'articles', $article->id, $oldValues, null, 'Suppression article');
 
         return redirect()->route('articles.index')
-            ->with('success', 'Article supprimé avec succès.');
+            ->with('success', __('Article supprimé avec succès.'));
     }
 
     /**
@@ -191,7 +195,7 @@ class ArticleController extends Controller
             'Ajustement stock manuel'
         );
 
-        return back()->with('success', 'Stock ajusté avec succès.');
+        return back()->with('success', __('Stock ajusté avec succès.'));
     }
 
     /**
@@ -220,6 +224,15 @@ class ArticleController extends Controller
         return response()->json($articles);
     }
 
+    private function normalizeImageUrl(Request $request): void
+    {
+        $imageUrl = trim((string) $request->input('image_url'));
+
+        if ($imageUrl !== '' && ! preg_match('#^https?://#i', $imageUrl)) {
+            $request->merge(['image_url' => 'https://'.$imageUrl]);
+        }
+    }
+
     private function applyImageInput(Request $request, array &$validated, ?Article $article = null): void
     {
         $imageUrl = $validated['image_url'] ?? null;
@@ -238,7 +251,7 @@ class ArticleController extends Controller
         } elseif ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('articles', 'public');
             if (! is_string($imagePath)) {
-                throw new \RuntimeException('Le stockage de l’image de l’article a échoué.');
+                throw new \RuntimeException(__('Le stockage de l’image de l’article a échoué.'));
             }
             $validated['image'] = $imagePath;
         } elseif (filled($imageUrl)) {

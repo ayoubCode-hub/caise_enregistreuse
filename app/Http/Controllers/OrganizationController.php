@@ -132,14 +132,14 @@ class OrganizationController extends Controller
             $organization->delete();
 
             return back()->withInput($request->except('admin_password'))
-                ->with('error', 'Impossible de créer l’espace et sa base de données. Vérifiez la configuration MySQL et réessayez.');
+                ->with('error', __('Impossible de créer l’espace et sa base de données. Vérifiez la configuration MySQL et réessayez.'));
         }
 
         $organization->current_users = 1;
         $organization->save();
 
         return redirect()->route('admin.organizations.index')
-            ->with('success', 'Organisation créée avec succès');
+            ->with('success', __('Organisation créée avec succès'));
     }
 
     public function show(Organization $organization)
@@ -178,7 +178,7 @@ class OrganizationController extends Controller
         $this->forgetTenantCache($organization);
 
         return redirect()->route('admin.organizations.show', $organization)
-            ->with('success', 'Organisation mise à jour avec succès');
+            ->with('success', __('Organisation mise à jour avec succès'));
     }
 
     public function destroy(Organization $organization, TenantDatabaseManager $tenantDatabases)
@@ -191,7 +191,7 @@ class OrganizationController extends Controller
         $this->forgetTenantCache($organization);
 
         return redirect()->route('admin.organizations.index')
-            ->with('success', 'Organisation et données associées supprimées avec succès.');
+            ->with('success', __('Organisation et données associées supprimées avec succès.'));
     }
 
     public function suspend(Organization $organization)
@@ -199,7 +199,7 @@ class OrganizationController extends Controller
         $organization->update(['status' => 'suspended']);
         $this->forgetTenantCache($organization);
 
-        return back()->with('success', 'Organisation suspendue');
+        return back()->with('success', __('Organisation suspendue'));
     }
 
     public function activate(Organization $organization)
@@ -207,7 +207,7 @@ class OrganizationController extends Controller
         $organization->update(['status' => 'active']);
         $this->forgetTenantCache($organization);
 
-        return back()->with('success', 'Organisation activée');
+        return back()->with('success', __('Organisation activée'));
     }
 
     public function approve(Request $request, Organization $organization, TenantDatabaseManager $tenantDatabases)

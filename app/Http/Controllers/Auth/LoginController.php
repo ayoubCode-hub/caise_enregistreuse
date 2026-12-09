@@ -63,7 +63,7 @@ class LoginController extends Controller
             'is_active' => true,
         ], $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'Identifiants invalides.',
+                'email' => __('Identifiants invalides.'),
             ])->onlyInput('email', 'espace');
         }
 
@@ -113,7 +113,7 @@ class LoginController extends Controller
 
         if ($user->organization && ! $user->organization->isSubscriptionActive()) {
             return redirect()->route('subscription.index')
-                ->with('error', 'Votre abonnement a expiré. Veuillez le renouveler pour rétablir l’accès complet.');
+                ->with('error', __('Votre abonnement a expiré. Veuillez le renouveler pour rétablir l’accès complet.'));
         }
 
         return redirect()->intended(route('dashboard'));

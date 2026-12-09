@@ -16,13 +16,13 @@
         <!-- Top Navigation Bar -->
         <div class="flex items-center justify-between mb-4">
             @if($isSuperviseur)
-                <a href="{{ route('welcome') }}" class="text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors">CaissePro — Supervision</a>
+                <a href="{{ route('welcome') }}" class="text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors">{{ __('CaissePro — Supervision') }}</a>
             @else
                 <a href="{{ route('auth.portal') }}" class="inline-flex items-center space-x-1.5 rtl:space-x-reverse text-xs font-semibold text-gray-600 hover:text-gray-900 transition-colors">
                     <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                     </svg>
-                    <span>Changer d'espace</span>
+                    <span>{{ __('Changer d\'espace') }}</span>
                 </a>
             @endif
 
@@ -31,9 +31,9 @@
                 @csrf
                 <label class="sr-only" for="login-locale">{{ __('Language') }}</label>
                 <select id="login-locale" name="locale" onchange="this.form.submit()" class="text-xs font-medium rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-gray-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm">
-                    <option value="fr" @selected(app()->getLocale() === 'fr')>Français</option>
+                    <option value="fr" @selected(app()->getLocale() === 'fr')>{{ __('Français') }}</option>
                     <option value="ar" @selected(app()->getLocale() === 'ar')>العربية</option>
-                    <option value="en" @selected(app()->getLocale() === 'en')>English</option>
+                    <option value="en" @selected(app()->getLocale() === 'en')>{{ __('English') }}</option>
                 </select>
             </form>
         </div>
@@ -53,7 +53,7 @@
                 <svg class="w-4 h-4 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                 </svg>
-                <span>Superviseur</span>
+                <span>{{ __('Superviseur') }}</span>
             </a>
         </div>
         @endunless
@@ -76,10 +76,10 @@
 
                 <p class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-1">{{ __('Cash register login') }}</p>
                 <h1 class="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
-                    {{ $isSuperviseur ? 'Espace Superviseur' : 'Espace Caisse & Magasin' }}
+                    {{ $isSuperviseur ? __('Espace Superviseur') : __('Espace Caisse & Magasin') }}
                 </h1>
                 <p class="text-gray-500 text-xs mt-1">
-                    {{ $isSuperviseur ? 'Gestion des organisations, abonnements et comptes système' : 'Gestion de caisse, stocks et opérations en magasin' }}
+                    {{ $isSuperviseur ? __('Gestion des organisations, abonnements et comptes système') : __('Gestion de caisse, stocks et opérations en magasin') }}
                 </p>
             </div>
 
@@ -91,7 +91,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         <div>
-                            <p class="font-bold">Erreur d'authentification</p>
+                            <p class="font-bold">{{ __('Erreur d\'authentification') }}</p>
                             <p class="mt-0.5">{{ $errors->first() }}</p>
                         </div>
                     </div>
@@ -105,7 +105,7 @@
 
                 <div>
                     <label for="email" class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1.5">
-                        Adresse email
+                        {{ __('Adresse email') }}
                     </label>
                     <input id="email"
                            type="email"
@@ -121,7 +121,7 @@
                 <div>
                     <div class="flex items-center justify-between mb-1.5">
                         <label for="password" class="block text-xs font-bold text-gray-700 uppercase tracking-wider">
-                            Mot de passe
+                            {{ __('Mot de passe') }}
                         </label>
                     </div>
                     <input id="password"
@@ -136,21 +136,21 @@
                 <div class="flex items-center justify-between pt-1">
                     <label class="flex items-center cursor-pointer">
                         <input type="checkbox" name="remember" class="h-4 w-4 rounded border-gray-300 text-emerald-700 focus:ring-emerald-600">
-                        <span class="ml-2 rtl:mr-2 text-xs text-gray-600 font-medium">Se souvenir de moi</span>
+                        <span class="ml-2 rtl:mr-2 text-xs text-gray-600 font-medium">{{ __('Se souvenir de moi') }}</span>
                     </label>
                 </div>
 
                 <button type="submit"
                         class="w-full py-2.5 px-4 rounded-lg text-sm font-semibold text-white shadow-sm transition-colors {{ $isSuperviseur ? 'bg-blue-700 hover:bg-blue-800' : 'bg-emerald-700 hover:bg-emerald-800' }}">
-                    Se connecter à l'espace {{ $isSuperviseur ? 'Superviseur' : 'Caisse' }}
+                    {{ __('Se connecter à l\'espace') }} {{ $isSuperviseur ? __('Superviseur') : __('Caisse') }}
                 </button>
             </form>
 
             @unless($isSuperviseur)
                 <p class="mt-4 text-center text-xs text-gray-600">
-                    Nouveau commerce ?
+                    {{ __('Nouveau commerce ?') }}
                     <a href="{{ route('register') }}" class="font-bold text-emerald-700 hover:text-emerald-800">
-                        Créez votre organisation gratuitement.
+                        {{ __('Créez votre organisation gratuitement.') }}
                     </a>
                 </p>
             @endunless
@@ -158,7 +158,7 @@
             <!-- Demo Credentials Helper -->
             @if($isSuperviseur)
                 <p class="mt-6 border-t border-gray-100 pt-5 text-center text-xs text-blue-800">
-                    Accès réservé aux comptes superviseur et administrateur système.
+                    {{ __('Accès réservé aux comptes superviseur et administrateur système.') }}
                 </p>
             @endif
         </div>

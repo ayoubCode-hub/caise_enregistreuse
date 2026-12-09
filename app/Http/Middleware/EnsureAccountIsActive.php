@@ -39,7 +39,7 @@ class EnsureAccountIsActive
                 if (! $allowedWhenExpired) {
                     if ($user->isAdministrateur() && ! $request->expectsJson()) {
                         return redirect()->route('subscription.index')
-                            ->with('error', 'Votre abonnement a expiré. Veuillez le renouveler pour continuer.');
+                            ->with('error', __('Votre abonnement a expiré. Veuillez le renouveler pour continuer.'));
                     }
 
                     return $this->denyAccess($request, 'L’abonnement de votre organisation a expiré. Veuillez contacter votre administrateur.', 403);

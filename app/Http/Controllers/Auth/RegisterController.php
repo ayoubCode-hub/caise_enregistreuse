@@ -125,7 +125,7 @@ class RegisterController extends Controller
             $organization->delete();
 
             return back()->withInput($request->except('password', 'password_confirmation'))
-                ->with('error', 'Impossible de créer l’espace et sa base de données. Vérifiez la configuration MySQL et réessayez.');
+                ->with('error', __('Impossible de créer l’espace et sa base de données. Vérifiez la configuration MySQL et réessayez.'));
         }
 
         try {
@@ -134,6 +134,6 @@ class RegisterController extends Controller
             Log::warning("Impossible d'envoyer l'email de confirmation d'inscription: {$mailException->getMessage()}");
         }
 
-        return redirect()->route('login')->with('success', 'Votre demande de création d’organisation a été enregistrée avec succès. Un e-mail de confirmation vous a été envoyé. Votre compte sera activé dès validation par l’administrateur superviseur.');
+        return redirect()->route('login')->with('success', __('Votre demande de création d’organisation a été enregistrée avec succès. Un e-mail de confirmation vous a été envoyé. Votre compte sera activé dès validation par l’administrateur superviseur.'));
     }
 }

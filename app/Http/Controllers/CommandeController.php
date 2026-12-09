@@ -99,7 +99,7 @@ class CommandeController extends Controller
             return $commande;
         });
 
-        return redirect()->route('commandes.show', $commande)->with('success', 'Commande créée avec succès');
+        return redirect()->route('commandes.show', $commande)->with('success', __('Commande créée avec succès'));
     }
 
     public function show(Commande $commande)
@@ -111,7 +111,7 @@ class CommandeController extends Controller
     public function edit(Commande $commande)
     {
         if ($commande->statut !== 'en_attente') {
-            return back()->with('error', 'Impossible de modifier une commande qui n\'est pas en attente');
+            return back()->with('error', __('Impossible de modifier une commande qui n\'est pas en attente'));
         }
 
         $commande->load('commandeArticles.article');
@@ -123,7 +123,7 @@ class CommandeController extends Controller
     public function update(Request $request, Commande $commande)
     {
         if ($commande->statut !== 'en_attente') {
-            return back()->with('error', 'Impossible de modifier une commande qui n\'est pas en attente');
+            return back()->with('error', __('Impossible de modifier une commande qui n\'est pas en attente'));
         }
 
         $validated = $request->validate([
@@ -138,7 +138,7 @@ class CommandeController extends Controller
 
         DB::transaction(function () use ($validated, $commande) {
             $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
-            abort_if($commande->statut !== 'en_attente', 409, 'Cette commande ne peut plus être modifiée.');
+            abort_if($commande->statut !== 'en_attente', 409, __('Cette commande ne peut plus être modifiée.'));
 
             $commande->update([
                 'fournisseur_id' => $validated['fournisseur_id'],
@@ -171,20 +171,20 @@ class CommandeController extends Controller
             AuditLog::log('update', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Modification commande');
         });
 
-        return redirect()->route('commandes.show', $commande)->with('success', 'Commande mise à jour avec succès');
+        return redirect()->route('commandes.show', $commande)->with('success', __('Commande mise à jour avec succès'));
     }
 
     public function confirmer(Commande $commande)
     {
         DB::transaction(function () use ($commande) {
             $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
-            abort_if($commande->statut !== 'en_attente', 409, 'Seule une commande en attente peut être confirmée.');
+            abort_if($commande->statut !== 'en_attente', 409, __('Seule une commande en attente peut être confirmée.'));
             $oldValues = $commande->toArray();
             $commande->confirmer();
             AuditLog::log('confirmer', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Confirmation commande');
         });
 
-        return back()->with('success', 'Commande confirmée avec succès');
+        return back()->with('success', __('Commande confirmée avec succès'));
     }
 
     public function recevoir(Commande $commande)
@@ -194,13 +194,13 @@ class CommandeController extends Controller
                 ->whereKey($commande->id)
                 ->lockForUpdate()
                 ->firstOrFail();
-            abort_if($commande->statut !== 'confirmee', 409, 'Seule une commande confirmée peut être reçue.');
+            abort_if($commande->statut !== 'confirmee', 409, __('Seule une commande confirmée peut être reçue.'));
             $oldValues = $commande->toArray();
             $commande->recevoir();
             AuditLog::log('recevoir', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Réception commande');
         });
 
-        return back()->with('success', 'Commande reçue avec succès');
+        return back()->with('success', __('Commande reçue avec succès'));
     }
 
     public function annuler(Commande $commande)
@@ -213,19 +213,19 @@ class CommandeController extends Controller
             AuditLog::log('annuler', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Annulation commande');
         });
 
-        return back()->with('success', 'Commande annulée avec succès');
+        return back()->with('success', __('Commande annulée avec succès'));
     }
 
     public function destroy(Commande $commande)
     {
         DB::transaction(function () use ($commande) {
             $commande = Commande::whereKey($commande->id)->lockForUpdate()->firstOrFail();
-            abort_if($commande->statut !== 'en_attente', 409, 'Seule une commande en attente peut être supprimée.');
+            abort_if($commande->statut !== 'en_attente', 409, __('Seule une commande en attente peut être supprimée.'));
             $oldValues = $commande->toArray();
             $commande->delete();
             AuditLog::log('delete', 'commandes', $commande->id, $oldValues, null, 'Suppression commande');
         });
 
-        return redirect()->route('commandes.index')->with('success', 'Commande supprimée avec succès');
+        return redirect()->route('commandes.index')->with('success', __('Commande supprimée avec succès'));
     }
 }

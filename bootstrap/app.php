@@ -17,6 +17,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [SetLocale::class, SecurityHeaders::class]);
         $middleware->authenticateSessions();
+        $middleware->trustProxies(
+            at: env('TRUSTED_PROXIES', '*'),
+        );
         $middleware->prependToPriorityList(SubstituteBindings::class, SetTenantDatabase::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
