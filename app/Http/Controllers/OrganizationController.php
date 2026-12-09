@@ -194,9 +194,18 @@ class OrganizationController extends Controller
             ->with('success', __('Organisation et données associées supprimées avec succès.'));
     }
 
-    public function suspend(Organization $organization)
+    public function suspend(Request $request, Organization $organization)
     {
-        $organization->update(['status' => 'suspended']);
+        $validated = $request->validate([
+            'suspension_reason' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        $organization->update([
+            'status' => 'suspended',
+            'suspended_by' => $request->user()->id,
+            'suspended_at' => now(),
+            'suspension_reason' => $validated['suspension_reason'] ?? null,
+        ]);
         $this->forgetTenantCache($organization);
 
         return back()->with('success', __('Organisation suspendue'));
@@ -204,7 +213,12 @@ class OrganizationController extends Controller
 
     public function activate(Organization $organization)
     {
-        $organization->update(['status' => 'active']);
+        $organization->update([
+            'status' => 'active',
+            'suspended_by' => null,
+            'suspended_at' => null,
+            'suspension_reason' => null,
+        ]);
         $this->forgetTenantCache($organization);
 
         return back()->with('success', __('Organisation activée'));

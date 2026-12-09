@@ -48,6 +48,11 @@ class Facture extends Model
         'loyalty_points_awarded_at' => 'datetime',
     ];
 
+    public function paiements()
+    {
+        return $this->hasMany(FacturePaiement::class);
+    }
+
     public function ligneFactures()
     {
         return $this->hasMany(LigneFacture::class);
@@ -154,7 +159,7 @@ class Facture extends Model
         if (! $this->est_mise_en_attente) {
             foreach ($this->ligneFactures as $ligne) {
                 $article = Article::whereKey($ligne->article_id)->lockForUpdate()->first();
-                $article?->incrementerStock($ligne->quantite);
+                $article?->incrementerStock($ligne->quantite, 'annulation', 'Annulation facture');
             }
         }
     }
@@ -172,6 +177,16 @@ class Facture extends Model
             'monnaie_rendue' => $monnaieARendre,
             'statut' => $totalPaye >= $this->montant_net ? 'payee' : 'en_attente',
         ]);
+
+        foreach (['especes' => $especes, 'carte' => $carte, 'cheque' => $cheque] as $mode => $montant) {
+            if ($montant > 0) {
+                $this->paiements()->create([
+                    'montant' => $montant,
+                    'mode_paiement' => $mode,
+                    'user_id' => auth()->id(),
+                ]);
+            }
+        }
 
         return $monnaieARendre;
     }
@@ -193,9 +208,15 @@ class Facture extends Model
             'montant_paye' => $totalPaye,
             'statut' => $totalPaye >= (float) $this->montant_net ? 'payee' : 'en_attente',
         ]);
+
+        $this->paiements()->create([
+            'montant' => $montant,
+            'mode_paiement' => $mode,
+            'user_id' => auth()->id(),
+        ]);
     }
 
-    public function calculerRemboursementPourLigne(LigneFacture $ligne): array
+    public function calculerRemboursementPourLigne(LigneFacture $ligne, ?int $quantite = null): array
     {
         if ($ligne->facture_id !== $this->id) {
             throw new \InvalidArgumentException('La ligne ne correspond pas à cette facture.');
@@ -206,7 +227,13 @@ class Facture extends Model
             throw new \LogicException('Le montant de remboursement ne peut pas être calculé.');
         }
 
-        $montantLigne = round((float) $ligne->prix_net * ((float) $this->montant_net / $sousTotalNet), 2);
+        $quantite = $quantite ?? $ligne->quantiteRetournable();
+        if ($quantite <= 0 || $quantite > $ligne->quantiteRetournable()) {
+            throw new \LogicException('Quantité retournable invalide pour cette ligne.');
+        }
+
+        $ratioQuantite = (float) $quantite / max(1, (int) $ligne->quantite);
+        $montantLigne = round((float) $ligne->prix_net * $ratioQuantite * ((float) $this->montant_net / $sousTotalNet), 2);
         $montantsPayes = [
             'especes' => max(0, (float) $this->montant_especes - (float) $this->monnaie_rendue),
             'carte' => (float) $this->montant_carte,
@@ -218,7 +245,8 @@ class Facture extends Model
             throw new \LogicException('Aucun paiement initial ne permet de déterminer le mode de remboursement.');
         }
 
-        $montantRembourse = min($montantLigne, $totalPaye);
+        $dejaRembourse = (float) $this->ligneFactures()->sum('montant_rembourse');
+        $montantRembourse = min($montantLigne, max(0, $totalPaye - $dejaRembourse));
         $modesPayes = array_filter($montantsPayes, fn (float $montant): bool => $montant > 0);
         $dernierMode = array_key_last($modesPayes);
         $resteARembourser = $montantRembourse;

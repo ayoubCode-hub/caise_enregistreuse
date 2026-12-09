@@ -96,6 +96,7 @@ class CaisseSessionController extends Controller
 
         $validated = $request->validate([
             'fond_final' => 'required|numeric|min:0',
+            'motif_ecart' => 'nullable|string|max:500',
             'notes' => 'nullable|string',
         ]);
 
@@ -104,7 +105,15 @@ class CaisseSessionController extends Controller
             abort_if($session->statut !== 'ouverte', 409, __('Cette session est déjà fermée.'));
 
             $session->calculerTotals();
-            $session->fermer($validated['fond_final']);
+
+            $ecartEstime = $validated['fond_final'] - $session->montantEspecesAttendu();
+            if (abs($ecartEstime) > 0.01 && blank($validated['motif_ecart'] ?? null)) {
+                throw ValidationException::withMessages([
+                    'motif_ecart' => __('Un motif est obligatoire pour justifier l’écart de caisse.'),
+                ]);
+            }
+
+            $session->fermer($validated['fond_final'], $validated['motif_ecart'] ?? null);
 
             if (! empty($validated['notes'])) {
                 $session->update(['notes' => $validated['notes']]);

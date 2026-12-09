@@ -54,6 +54,7 @@ class CaisseSessionTest extends TestCase
         $response = $this->actingAs($user)
             ->post(route('caisse-sessions.fermer', $session), [
                 'fond_final' => 125,
+                'motif_ecart' => 'Écart de caisse justifié',
             ]);
 
         $response->assertRedirect(route('caisse-sessions.show', $session));

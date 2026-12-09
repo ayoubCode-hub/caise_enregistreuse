@@ -48,8 +48,13 @@ class RapportController extends Controller
 
     public function produitsPopulaires(Request $request)
     {
-        $articles = $this->articlesWithSales()
-            ->orderByDesc('total_quantity')
+        $query = $this->articlesWithSales()->orderByDesc('total_quantity');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportArticlesCsv($query->get(), 'produits-populaires');
+        }
+
+        $articles = $query
             ->paginate($this->perPage($request))
             ->withQueryString();
 
@@ -58,8 +63,13 @@ class RapportController extends Controller
 
     public function produitsMoinsVendus(Request $request)
     {
-        $articles = $this->articlesWithSales()
-            ->orderBy('total_quantity')
+        $query = $this->articlesWithSales()->orderBy('total_quantity');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportArticlesCsv($query->get(), 'produits-moins-vendus');
+        }
+
+        $articles = $query
             ->paginate($this->perPage($request))
             ->withQueryString();
 
@@ -72,7 +82,7 @@ class RapportController extends Controller
             ->selectRaw('SUM(CASE WHEN lignes.prix_achat_unitaire IS NOT NULL THEN lignes.prix_achat_unitaire * lignes.quantite ELSE 0 END) as total_cost')
             ->selectRaw('SUM(CASE WHEN lignes.prix_achat_unitaire IS NULL THEN lignes.quantite ELSE 0 END) as missing_cost_quantity');
 
-        $articles = Article::query()
+        $query = Article::query()
             ->leftJoinSub($ventesArticles, 'ventes_articles', function ($join) {
                 $join->on('articles.id', '=', 'ventes_articles.article_id');
             })
@@ -80,7 +90,21 @@ class RapportController extends Controller
             ->selectRaw('COALESCE(ventes_articles.total_sales, 0) as total_sales')
             ->selectRaw('COALESCE(ventes_articles.total_cost, 0) as total_cost')
             ->selectRaw('COALESCE(ventes_articles.missing_cost_quantity, 0) as missing_cost_quantity')
-            ->orderByDesc('total_sales')
+            ->orderByDesc('total_sales');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportCsvRows(
+                ['Article', 'Ventes totales', 'Coût total', 'Marge', 'Taux de marge %'],
+                $query->get()->map(function ($a) {
+                    $marge = (int) $a->missing_cost_quantity === 0 ? (float) $a->total_sales - (float) $a->total_cost : null;
+                    $taux = $marge !== null && (float) $a->total_sales > 0 ? ($marge / (float) $a->total_sales) * 100 : null;
+                    return [$a->nom, number_format((float) $a->total_sales, 2, ',', ' '), number_format((float) $a->total_cost, 2, ',', ' '), $marge === null ? 'N/A' : number_format($marge, 2, ',', ' '), $taux === null ? 'N/A' : number_format($taux, 1, ',', ' ')];
+                }),
+                'marges-et-benefices'
+            );
+        }
+
+        $articles = $query
             ->paginate($this->perPage($request))
             ->withQueryString();
 
@@ -156,14 +180,24 @@ class RapportController extends Controller
             ->selectRaw("SUM({$montantNet}) as montant_total")
             ->selectRaw("AVG({$montantNet}) as panier_moyen")
             ->groupBy('factures.user_id', 'users.name')
-            ->orderByDesc('montant_total')
+            ->orderByDesc('montant_total');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportCsvRows(
+                ['Caissier', 'Nombre de ventes', 'Montant total', 'Panier moyen'],
+                $ventesParCaissier->get()->map(fn ($r) => [$r->caissier, $r->nombre_ventes, number_format((float) $r->montant_total, 2, ',', ' '), number_format((float) $r->panier_moyen, 2, ',', ' ')]),
+                'ventes-par-caissier'
+            );
+        }
+
+        $ventesParCaissier = $ventesParCaissier
             ->paginate($this->perPage($request))
             ->withQueryString();
 
         return view('rapports.ventes_par_caissier', compact('ventesParCaissier'));
     }
 
-    public function ventesParHeure()
+    public function ventesParHeure(Request $request)
     {
         $factures = Facture::where('statut', 'payee')
             ->whereDate('created_at', today())
@@ -192,13 +226,26 @@ class RapportController extends Controller
 
         ksort($ventesParHeure);
 
+        if ($request->query('export') === 'csv') {
+            return $this->exportCsvRows(
+                ['Heure', 'Nombre de ventes', 'Montant total'],
+                collect($ventesParHeure)->map(fn ($v, $h) => [$h.'h', $v['nombre_ventes'], number_format((float) $v['montant_total'], 2, ',', ' ')]),
+                'ventes-par-heure'
+            );
+        }
+
         return view('rapports.ventes_par_heure', compact('ventesParHeure'));
     }
 
     public function stockFaible(Request $request)
     {
-        $articles = Article::stockFaible()
-            ->orderBy('quantite_stock', 'asc')
+        $query = Article::stockFaible()->orderBy('quantite_stock', 'asc');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportArticlesCsv($query->get(), 'stock-faible');
+        }
+
+        $articles = $query
             ->paginate($this->perPage($request))
             ->withQueryString();
 
@@ -222,7 +269,17 @@ class RapportController extends Controller
             ->selectRaw("SUM({$montantNet}) as total_achats")
             ->selectRaw('MAX(factures.created_at) as dernier_achat')
             ->groupBy('factures.client_id', 'factures.client_nom', 'factures.client_email')
-            ->orderByDesc('total_achats')
+            ->orderByDesc('total_achats');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportCsvRows(
+                ['Client', 'Email', 'Nombre de factures', 'Total achats', 'Dernier achat'],
+                $clients->get()->map(fn ($r) => [$r->client_nom, $r->client_email ?? '', $r->nombre_factures, number_format((float) $r->total_achats, 2, ',', ' '), $r->dernier_achat ? \Illuminate\Support\Carbon::parse($r->dernier_achat)->format('d/m/Y') : '']),
+                'clients-fidelites'
+            );
+        }
+
+        $clients = $clients
             ->paginate($this->perPage($request))
             ->withQueryString();
 
@@ -300,6 +357,14 @@ class RapportController extends Controller
         $totalArticles = LigneFacture::whereIn('facture_id', (clone $query)->select('id'))
             ->where('est_retourne', false)
             ->sum('quantite');
+
+        if ($request->query('export') === 'csv') {
+            return $this->exportSalesCsv(
+                (clone $query)->with('user', 'client')->latest()->get(),
+                'ventes'
+            );
+        }
+
         $factures = $query
             ->with('ligneFactures.article', 'user', 'client')
             ->latest()
@@ -308,5 +373,63 @@ class RapportController extends Controller
             ->withQueryString();
 
         return view($viewName, array_merge($data, compact('factures', 'totalVentes', 'totalArticles', 'totalFactures')));
+    }
+
+    private function exportCsvRows(array $headers, iterable $rows, string $filename): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        return response()->streamDownload(function () use ($headers, $rows) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, $headers);
+            foreach ($rows as $row) {
+                fputcsv($out, $row);
+            }
+            fclose($out);
+        }, $filename . '-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function exportArticlesCsv($articles, string $filename): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        return response()->streamDownload(function () use ($articles) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Référence', 'Nom', 'Catégorie', 'Prix vente', 'Prix achat', 'Stock', 'Stock minimum', 'Total vendu']);
+            foreach ($articles as $a) {
+                fputcsv($out, [
+                    $a->reference,
+                    $a->nom,
+                    $a->category?->nom ?? '—',
+                    number_format((float) $a->prix, 2, ',', ' '),
+                    number_format((float) $a->prix_achat, 2, ',', ' '),
+                    $a->quantite_stock,
+                    $a->stock_minimum,
+                    $a->total_quantity ?? '',
+                ]);
+            }
+            fclose($out);
+        }, $filename . '-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private function exportSalesCsv($factures, string $filename): \Symfony\Component\HttpFoundation\StreamedResponse
+    {
+        return response()->streamDownload(function () use ($factures) {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['Date', 'N° Facture', 'Client', 'Caissier', 'Total HT', 'TVA', 'Total Net', 'Statut', 'Payé']);
+            foreach ($factures as $f) {
+                fputcsv($out, [
+                    $f->created_at?->format('d/m/Y H:i'),
+                    $f->numero_facture ?? $f->id,
+                    $f->client?->nom ?? 'Comptoir',
+                    $f->user?->name ?? '—',
+                    number_format((float) $f->montant_ht, 2, ',', ' '),
+                    number_format((float) $f->montant_tva, 2, ',', ' '),
+                    number_format((float) $f->montant_net, 2, ',', ' '),
+                    __($f->statut),
+                    number_format((float) $f->montant_paye, 2, ',', ' '),
+                ]);
+            }
+            fclose($out);
+        }, $filename . '-' . now()->format('Ymd-His') . '.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Str;
 
 class CommandeController extends Controller
@@ -187,20 +188,39 @@ class CommandeController extends Controller
         return back()->with('success', __('Commande confirmée avec succès'));
     }
 
-    public function recevoir(Commande $commande)
+    public function recevoir(Request $request, Commande $commande)
     {
-        DB::transaction(function () use ($commande) {
+        $validated = $request->validate([
+            'quantites' => ['nullable', 'array'],
+            'quantites.*' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        DB::transaction(function () use ($commande, $validated) {
             $commande = Commande::with('commandeArticles')
                 ->whereKey($commande->id)
                 ->lockForUpdate()
                 ->firstOrFail();
             abort_if($commande->statut !== 'confirmee', 409, __('Seule une commande confirmée peut être reçue.'));
+
+            foreach ($commande->commandeArticles as $ligne) {
+                $quantite = $validated['quantites'][$ligne->id] ?? null;
+                if ($quantite !== null && $quantite > $ligne->quantite_commandee - $ligne->quantite_recue) {
+                    throw ValidationException::withMessages([
+                        'quantites.'.$ligne->id => __('La quantité reçue dépasse le reste à recevoir pour « :article ».', ['article' => $ligne->article->nom]),
+                    ]);
+                }
+            }
+
             $oldValues = $commande->toArray();
-            $commande->recevoir();
+            $commande->recevoir($validated['quantites'] ?? []);
             AuditLog::log('recevoir', 'commandes', $commande->id, $oldValues, $commande->fresh()->toArray(), 'Réception commande');
         });
 
-        return back()->with('success', __('Commande reçue avec succès'));
+        $message = $commande->fresh()->statut === 'recue'
+            ? __('Commande reçue avec succès')
+            : __('Réception partielle enregistrée. Le reliquat reste à recevoir.');
+
+        return back()->with('success', $message);
     }
 
     public function annuler(Commande $commande)

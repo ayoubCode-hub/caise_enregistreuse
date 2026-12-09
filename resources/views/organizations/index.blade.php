@@ -139,8 +139,9 @@
                                         <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">{{ __('Supprimer') }}</button>
                                     </form>
                                     @if($organization->status === 'active')
-                                        <form action="{{ route('admin.organizations.suspend', $organization) }}" method="POST" class="inline">
+                                        <form action="{{ route('admin.organizations.suspend', $organization) }}" method="POST" class="inline-flex items-center gap-1">
                                             @csrf
+                                            <input type="text" name="suspension_reason" maxlength="500" placeholder="{{ __('Motif (optionnel)') }}" class="w-32 rounded border border-slate-300 px-2 py-1.5 text-xs">
                                             <button type="submit" class="rounded-lg px-2.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-600">{{ __('Suspendre') }}</button>
                                         </form>
                                     @elseif($organization->status === 'suspended')

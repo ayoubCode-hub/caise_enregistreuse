@@ -54,15 +54,18 @@ class Commande extends Model
         ]);
     }
 
-    public function recevoir()
+    public function recevoir(array $quantites = [])
     {
         foreach ($this->commandeArticles as $ligne) {
-            $ligne->recevoir();
+            $ligne->recevoir($quantites[$ligne->id] ?? null);
         }
 
+        $this->load('commandeArticles');
+        $complete = $this->commandeArticles->every(fn ($ligne) => $ligne->estComplet());
+
         $this->update([
-            'statut' => 'recue',
-            'date_reception' => now(),
+            'statut' => $complete ? 'recue' : 'confirmee',
+            'date_reception' => $complete ? now() : $this->date_reception,
         ]);
     }
 

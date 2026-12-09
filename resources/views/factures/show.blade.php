@@ -64,12 +64,26 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ $ligne->quantite }}</td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">{{ number_format($ligne->prix_total, 2) }} DH</td>
                                 <td class="px-6 py-4 text-sm">
-                                    @if($ligne->est_retourne)
+                                    @php($retournable = $ligne->quantiteRetournable())
+                                    @if($retournable <= 0)
                                         <span class="font-medium text-gray-700">{{ __('Retourné') }}</span>
                                         <div class="text-gray-500">{{ __('Remboursé : DH') }}</div>
                                     @elseif($facture->statut === 'payee' && auth()->user()->peutAnnulerFacture())
-                                        <form action="{{ route('caisse.return-item', [$facture, $ligne]) }}" method="POST" class="min-w-52 space-y-2" onsubmit="return confirm('Confirmer le retour et le remboursement de cet article ?');">
+                                        @if($ligne->quantite_retournee > 0)
+                                            <div class="mb-2 text-xs font-medium text-amber-700">{{ __('Partiellement retourné (:retournees/:total)', ['retournees' => $ligne->quantite_retournee, 'total' => $ligne->quantite]) }}</div>
+                                        @endif
+                                        <form action="{{ route('caisse.return-item', [$facture, $ligne]) }}" method="POST" class="min-w-52 space-y-2" onsubmit="return confirm('Confirmer le retour et le remboursement ?');">
                                             @csrf
+                                            <label for="quantite-retour-{{ $ligne->id }}" class="block text-xs font-medium text-gray-600">{{ __('Quantité à retourner') }} ({{ $retournable }} {{ __('disponible(s)') }})</label>
+                                            <input
+                                                id="quantite-retour-{{ $ligne->id }}"
+                                                name="quantite"
+                                                type="number"
+                                                min="1"
+                                                max="{{ $retournable }}"
+                                                value="{{ $retournable }}"
+                                                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                                            >
                                             <label for="motif-retour-{{ $ligne->id }}" class="sr-only">{{ __('Motif du retour') }}</label>
                                             <input
                                                 id="motif-retour-{{ $ligne->id }}"
@@ -108,6 +122,32 @@
                 </table>
             </div>
 
+            @if($facture->paiements->isNotEmpty())
+                <div class="mt-6 border-t border-gray-200 pt-4">
+                    <h3 class="text-sm font-semibold text-gray-700 mb-3">{{ __('Historique des paiements') }}</h3>
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Date') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Mode') }}</th>
+                                <th class="px-4 py-2 text-right text-xs font-medium text-gray-500 uppercase">{{ __('Montant') }}</th>
+                                <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Utilisateur') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            @foreach($facture->paiements->sortBy('created_at') as $paiement)
+                                <tr>
+                                    <td class="px-4 py-2 text-sm text-gray-700">{{ $paiement->created_at->format('d/m/Y H:i') }}</td>
+                                    <td class="px-4 py-2 text-sm text-gray-700">{{ __(ucfirst($paiement->mode_paiement)) }}</td>
+                                    <td class="px-4 py-2 text-sm font-semibold text-green-600 text-right">{{ number_format($paiement->montant, 2) }} DH</td>
+                                    <td class="px-4 py-2 text-sm text-gray-500">{{ $paiement->user?->name ?? '—' }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
             <div class="flex flex-wrap gap-3">
                 @if($facture->statut === 'en_attente')
                     <form action="{{ route('factures.mark-as-paid', $facture->id) }}" method="POST" class="inline">
@@ -128,6 +168,9 @@
                     {{ __('Modifier') }}
                 </a>
                 @endif
+                <a href="{{ route('factures.pdf', $facture->id) }}" class="px-4 py-2 bg-slate-700 text-white rounded-lg hover:bg-slate-800 transition-colors font-medium" target="_blank">
+                    {{ __('Télécharger PDF') }}
+                </a>
                 <a href="{{ route('factures.index') }}" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 transition-colors">
                     {{ __('Retour') }}
                 </a>

@@ -112,7 +112,7 @@ class FactureController extends Controller
                     'prix_total' => $article->prix * $quantite,
                 ]);
                 $ligne->recalculerPrix();
-                $article->decrementerStock($quantite);
+                $article->decrementerStock($quantite, 'vente', 'Création facture');
             }
 
             $facture->recalculerMontants();
@@ -129,10 +129,21 @@ class FactureController extends Controller
      */
     public function show(Request $request, string $id)
     {
-        $facture = Facture::with('ligneFactures.article')->findOrFail($id);
+        $facture = Facture::with(['ligneFactures.article', 'paiements.user'])->findOrFail($id);
         $this->authorizeInvoice($request, $facture);
 
         return view('factures.show', compact('facture'));
+    }
+
+    public function pdf(Request $request, string $id)
+    {
+        $facture = Facture::with(['ligneFactures.article', 'client', 'user'])->findOrFail($id);
+        $this->authorizeInvoice($request, $facture);
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('factures.pdf', compact('facture'))
+            ->setPaper('a4');
+
+        return $pdf->download('facture-'.$facture->id.'-'.now()->format('Ymd').'.pdf');
     }
 
     /**
@@ -140,7 +151,7 @@ class FactureController extends Controller
      */
     public function edit(string $id)
     {
-        $facture = Facture::with('ligneFactures.article')->findOrFail($id);
+        $facture = Facture::with(['ligneFactures.article', 'paiements.user'])->findOrFail($id);
         abort_if($facture->statut === 'annulee', 409, __('Une facture annulée ne peut pas être modifiée.'));
 
         return view('factures.edit', compact('facture'));
@@ -237,7 +248,7 @@ class FactureController extends Controller
             if (! $facture->est_mise_en_attente) {
                 foreach ($facture->ligneFactures as $ligne) {
                     $article = Article::whereKey($ligne->article_id)->lockForUpdate()->first();
-                    $article?->incrementerStock($ligne->quantite);
+                    $article?->incrementerStock($ligne->quantite, 'annulation', 'Annulation facture');
                 }
             }
 

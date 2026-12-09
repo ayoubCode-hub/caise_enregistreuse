@@ -5,6 +5,13 @@
 @section('page-description', 'Choisissez votre formule, consultez le montant à régler et suivez votre paiement Cash Plus.')
 
 @section('content')
+    <?php $subEndDate = $organization->plan === 'trial' ? $organization->trial_ends_at : $organization->subscription_ends_at; $daysRemaining = $subEndDate ? (int) now()->startOfDay()->diffInDays($subEndDate->startOfDay(), false) : null; ?>
+    @if($daysRemaining !== null && $daysRemaining >= 0 && $daysRemaining <= 7)
+        <div class="mb-6 rounded-xl border {{ $daysRemaining <= 3 ? 'border-rose-200 bg-rose-50' : 'border-amber-200 bg-amber-50' }} p-4 text-sm text-slate-700">
+            <strong>{{ $daysRemaining === 0 ? __('Votre abonnement expire aujourd\'hui.') : __('Votre abonnement expire dans :days jour(s).', ['days' => $daysRemaining]) }}</strong>
+            {{ __('Renouvelez-le avant la fin pour éviter toute interruption de service.') }}
+        </div>
+    @endif
 <div class="mx-auto max-w-[1400px] space-y-8">
     @if(session('success'))
         <div role="status" class="flex flex-col gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 sm:flex-row sm:items-center sm:justify-between">
@@ -64,10 +71,10 @@
         <!-- Jauges de Quotas Utilisateurs & Terminaux -->
         <div class="mt-6 grid gap-6 sm:grid-cols-2">
             <!-- Jauge Utilisateurs -->
-            @php
+            <?php
                 $isUnlimitedUsers = $organization->plan === 'enterprise';
                 $usersPercent = $isUnlimitedUsers ? 0 : min(100, round(($organization->current_users / max(1, $organization->max_users)) * 100));
-            @endphp
+            ?>
             <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -94,10 +101,10 @@
             </div>
 
             <!-- Jauge Terminaux -->
-            @php
+            <?php
                 $isUnlimitedTerminals = $organization->plan === 'enterprise';
                 $terminalsPercent = $isUnlimitedTerminals ? 0 : min(100, round(($organization->current_terminals / max(1, $organization->max_terminals)) * 100));
-            @endphp
+            ?>
             <div class="rounded-xl border border-slate-100 bg-slate-50/60 p-5">
                 <div class="flex items-center justify-between">
                     <div>
@@ -136,10 +143,10 @@
             @csrf
             <div class="grid gap-6 md:grid-cols-3">
                 @foreach($plans as $planKey => $plan)
-                    @php
+                    <?php
                         $isSelected = old('plan', $organization->plan === 'trial' ? 'starter' : $organization->plan) === $planKey;
                         $isCurrent = $organization->plan === $planKey;
-                    @endphp
+                    ?>
                     <label data-plan-card class="relative flex flex-col justify-between rounded-2xl border-2 p-6 shadow-sm transition cursor-pointer {{ $isSelected ? 'border-emerald-600 bg-emerald-50/20 ring-2 ring-emerald-600/20' : 'border-slate-200 bg-white hover:border-slate-300' }}">
                         <div class="flex items-start justify-between">
                             <div>

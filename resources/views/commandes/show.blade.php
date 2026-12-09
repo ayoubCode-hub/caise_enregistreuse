@@ -50,12 +50,9 @@
                 @endif
 
                 @if($commande->statut === 'confirmee')
-                    <form method="POST" action="{{ route('commandes.recevoir', $commande) }}" class="inline">
-                        @csrf
-                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
-                            {{ __('Recevoir') }}
-                        </button>
-                    </form>
+                    <a href="#reception" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                        {{ __('Recevoir') }}
+                    </a>
                 @endif
 
                 @if(in_array($commande->statut, ['en_attente', 'confirmee']))
@@ -112,6 +109,29 @@
         </div>
 
         @if($commande->commandeArticles && $commande->commandeArticles->isNotEmpty())
+            @if($commande->statut === 'confirmee')
+                <form method="POST" action="{{ route('commandes.recevoir', $commande) }}" id="reception" class="mb-6 rounded-lg border border-green-200 bg-green-50/50 p-4">
+                    @csrf
+                    <h4 class="text-sm font-semibold text-green-800 mb-3">{{ __('Réception (quantités à recevoir maintenant)') }}</h4>
+                    <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        @foreach($commande->commandeArticles as $ligne)
+                            @php($reste = $ligne->quantite_commandee - $ligne->quantite_recue)
+                            <div class="flex items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-slate-200">
+                                <div class="min-w-0 flex-1">
+                                    <p class="truncate text-sm font-medium text-slate-800">{{ $ligne->article->nom }}</p>
+                                    <p class="text-xs text-slate-500">{{ __('Reste') }} : <strong>{{ $reste }}</strong> / {{ $ligne->quantite_commandee }}</p>
+                                </div>
+                                <input type="number" name="quantites[{{ $ligne->id }}]" min="0" max="{{ $reste }}" value="{{ $reste }}" class="w-20 rounded border border-slate-300 px-2 py-1.5 text-sm text-center">
+                            </div>
+                        @endforeach
+                    </div>
+                    <div class="mt-4">
+                        <button type="submit" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">{{ __('Enregistrer la réception') }}</button>
+                    </div>
+                    <p class="mt-2 text-xs text-slate-500">{{ __('Laissez un champ vide ou à 0 pour ne rien recevoir sur cette ligne. La commande passe à « Reçue » quand tous les reliquats sont livrés.') }}</p>
+                </form>
+            @endif
+
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
@@ -119,6 +139,7 @@
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Article') }}</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Quantité commandée') }}</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Quantité reçue') }}</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Reste à recevoir') }}</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Prix unitaire') }}</th>
                             <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">{{ __('Total') }}</th>
                         </tr>
@@ -129,6 +150,7 @@
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->article->nom }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->quantite_commandee }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ $ligne->quantite_recue }}</td>
+                                <td class="px-4 py-3 text-sm font-semibold {{ $ligne->quantite_recue >= $ligne->quantite_commandee ? 'text-green-600' : 'text-amber-600' }}">{{ $ligne->quantite_commandee - $ligne->quantite_recue }}</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_unitaire, 2) }} DH</td>
                                 <td class="px-4 py-3 text-sm text-gray-900">{{ number_format($ligne->prix_total, 2) }} DH</td>
                             </tr>

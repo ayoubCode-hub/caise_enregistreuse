@@ -48,6 +48,12 @@
                 </div>
 
                 <div>
+                    <label for="plafond_credit" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Plafond de crédit (DH)') }}</label>
+                    <input id="plafond_credit" type="number" name="plafond_credit" min="0" step="0.01" value="{{ old('plafond_credit', $client->plafond_credit) }}" placeholder="{{ __('Illimité si vide') }}" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 @error('plafond_credit') border-rose-400 @enderror">
+                    @error('plafond_credit')<p class="mt-1 text-sm text-rose-600">{{ $message }}</p>@enderror
+                </div>
+
+                <div>
                     <label for="is_active" class="mb-1.5 block text-sm font-semibold text-slate-700">{{ __('Statut') }}</label>
                     <label class="flex h-[46px] items-center gap-2.5 rounded-xl border border-slate-300 bg-white px-3.5 text-sm shadow-sm">
                         <input type="checkbox" name="is_active" value="1" {{ old('is_active', $client->is_active ? '1' : '0') ? 'checked' : '' }} class="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500">

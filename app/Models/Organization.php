@@ -75,6 +75,27 @@ class Organization extends Model
         return ! $this->subscription_ends_at || $this->subscription_ends_at->isFuture();
     }
 
+    public function subscriptionExpiredAt(): ?\Carbon\Carbon
+    {
+        if ($this->plan === 'trial') {
+            return $this->trial_ends_at;
+        }
+
+        return $this->subscription_ends_at;
+    }
+
+    public function isInGracePeriod(): bool
+    {
+        $graceDays = (int) config('subscription.grace_days', 0);
+        $expiredAt = $this->subscriptionExpiredAt();
+
+        if ($graceDays <= 0 || ! $expiredAt) {
+            return false;
+        }
+
+        return now()->startOfDay()->lessThanOrEqualTo($expiredAt->copy()->addDays($graceDays)->endOfDay());
+    }
+
     public function canAddUser(): bool
     {
         return $this->current_users < $this->max_users;

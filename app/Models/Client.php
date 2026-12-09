@@ -15,6 +15,7 @@ class Client extends Model
         'adresse',
         'points_fidelite',
         'credit',
+        'plafond_credit',
         'numero_carte_fidelite',
         'date_inscription',
         'is_active',
@@ -24,6 +25,7 @@ class Client extends Model
     protected $casts = [
         'points_fidelite' => 'integer',
         'credit' => 'decimal:2',
+        'plafond_credit' => 'decimal:2',
         'date_inscription' => 'date',
         'is_active' => 'boolean',
     ];

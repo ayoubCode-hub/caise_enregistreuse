@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\Client;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class ClientController extends Controller
 {
@@ -46,6 +47,7 @@ class ClientController extends Controller
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string',
             'numero_carte_fidelite' => 'nullable|string|unique:clients',
+            'plafond_credit' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
         ]);
 
@@ -80,6 +82,7 @@ class ClientController extends Controller
             'telephone' => 'nullable|string|max:20',
             'adresse' => 'nullable|string',
             'numero_carte_fidelite' => 'nullable|string|unique:clients,numero_carte_fidelite,'.$client->id,
+            'plafond_credit' => 'nullable|numeric|min:0',
             'notes' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
@@ -181,6 +184,16 @@ class ClientController extends Controller
 
         DB::transaction(function () use ($client, $validated) {
             $client = Client::whereKey($client->id)->lockForUpdate()->firstOrFail();
+            if ($client->plafond_credit !== null
+                && (float) $client->credit + (float) $validated['montant'] > (float) $client->plafond_credit) {
+                throw ValidationException::withMessages([
+                    'montant' => __('Le crédit de :client dépasserait le plafond autorisé (:plafond DH, crédit actuel :actuel DH).', [
+                        'client' => $client->nom,
+                        'plafond' => number_format((float) $client->plafond_credit, 2, ',', ' '),
+                        'actuel' => number_format((float) $client->credit, 2, ',', ' '),
+                    ]),
+                ]);
+            }
             $ancienCredit = $client->credit;
             $client->ajouterCredit($validated['montant']);
             AuditLog::log(

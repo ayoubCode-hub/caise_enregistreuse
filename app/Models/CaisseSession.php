@@ -16,6 +16,7 @@ class CaisseSession extends Model
         'total_carte',
         'total_cheque',
         'ecart',
+        'motif_ecart',
         'statut',
         'ouverture_at',
         'fermeture_at',
@@ -63,18 +64,23 @@ class CaisseSession extends Model
         ]);
     }
 
-    public function fermer($fondFinal)
+    public function montantEspecesAttendu(): float
     {
         $totalEntrees = $this->mouvements()->where('type_mouvement', 'entree')->sum('montant');
         $totalSorties = $this->mouvements()->where('type_mouvement', 'sortie')->sum('montant');
 
-        // Ecart = Argent réel - (Fond initial + Ventes en espèces + Entrées manuelles - Sorties manuelles)
-        $expectedCash = $this->fond_initial + $this->total_especes + $totalEntrees - $totalSorties;
+        return (float) $this->fond_initial + (float) $this->total_especes + (float) $totalEntrees - (float) $totalSorties;
+    }
+
+    public function fermer($fondFinal, ?string $motifEcart = null)
+    {
+        $expectedCash = $this->montantEspecesAttendu();
         $ecart = $fondFinal - $expectedCash;
 
         $this->update([
             'fond_final' => $fondFinal,
             'ecart' => $ecart,
+            'motif_ecart' => $motifEcart,
             'statut' => 'fermee',
             'fermeture_at' => now(),
         ]);

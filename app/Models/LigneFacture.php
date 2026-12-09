@@ -11,6 +11,7 @@ class LigneFacture extends Model
         'facture_id',
         'article_id',
         'quantite',
+        'quantite_retournee',
         'prix_unitaire',
         'prix_achat_unitaire',
         'prix_total',
@@ -30,6 +31,7 @@ class LigneFacture extends Model
 
     protected $casts = [
         'quantite' => 'integer',
+        'quantite_retournee' => 'integer',
         'prix_unitaire' => 'decimal:2',
         'prix_achat_unitaire' => 'decimal:2',
         'prix_total' => 'decimal:2',
@@ -97,21 +99,40 @@ class LigneFacture extends Model
         ]);
     }
 
-    public function retourner($motif, array $remboursement)
+    public function quantiteRetournable(): int
     {
-        DB::transaction(function () use ($motif, $remboursement) {
+        return max(0, (int) $this->quantite - (int) $this->quantite_retournee);
+    }
+
+    public function retourner($motif, int $quantite, array $remboursement)
+    {
+        DB::transaction(function () use ($motif, $quantite, $remboursement) {
             $ligne = self::whereKey($this->id)->lockForUpdate()->firstOrFail();
-            if ($ligne->est_retourne) {
-                throw new \LogicException('Cette ligne a déjà été retournée.');
+            $retournable = $ligne->quantiteRetournable();
+
+            if ($quantite <= 0 || $quantite > $retournable) {
+                throw new \LogicException(sprintf(
+                    'Quantité retournable invalide (%d demandée, %d restante).',
+                    $quantite,
+                    $retournable
+                ));
             }
 
             $article = Article::whereKey($ligne->article_id)->lockForUpdate()->firstOrFail();
+            $quantiteRetournee = (int) $ligne->quantite_retournee + $quantite;
+
             $ligne->update([
-                'est_retourne' => true,
-                'retourne_at' => now(),
+                'quantite_retournee' => $quantiteRetournee,
+                'est_retourne' => $quantiteRetournee >= (int) $ligne->quantite,
+                'retourne_at' => $ligne->retourne_at ?? now(),
                 'motif_retour' => $motif,
-            ] + $remboursement);
-            $article->incrementerStock($ligne->quantite);
+                'montant_rembourse' => (float) $ligne->montant_rembourse + (float) $remboursement['montant_rembourse'],
+                'remboursement_especes' => (float) $ligne->remboursement_especes + (float) $remboursement['remboursement_especes'],
+                'remboursement_carte' => (float) $ligne->remboursement_carte + (float) $remboursement['remboursement_carte'],
+                'remboursement_cheque' => (float) $ligne->remboursement_cheque + (float) $remboursement['remboursement_cheque'],
+            ] + array_intersect_key($remboursement, ['remboursement_caisse_session_id' => true]));
+
+            $article->incrementerStock($quantite, 'retour', 'Retour client');
         });
     }
 }

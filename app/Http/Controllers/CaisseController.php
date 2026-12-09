@@ -192,7 +192,7 @@ class CaisseController extends Controller
 
                 // Update stock (only if not on hold)
                 if (! ($validated['est_mise_en_attente'] ?? false)) {
-                    $article->decrementerStock($articleData['quantite']);
+                    $article->decrementerStock($articleData['quantite'], 'vente', 'Vente POS');
                     $stockUpdates[$article->id] = [
                         'id' => $article->id,
                         'quantite_stock' => (int) $article->refresh()->quantite_stock,
@@ -397,13 +397,16 @@ class CaisseController extends Controller
 
         $validated = $request->validate([
             'motif' => 'required|string|max:1000',
+            'quantite' => 'nullable|integer|min:1',
         ]);
 
         $retour = DB::transaction(function () use ($facture, $ligneFacture, $validated, $request) {
             $facture = Facture::whereKey($facture->id)->lockForUpdate()->firstOrFail();
             abort_if($facture->statut !== 'payee', 409, __('Seuls les articles d’une facture payée peuvent être retournés.'));
             $ligne = LigneFacture::whereKey($ligneFacture->id)->lockForUpdate()->firstOrFail();
-            abort_if($ligne->facture_id !== $facture->id || $ligne->est_retourne, 409, __('Cette ligne ne peut pas être retournée.'));
+            abort_if($ligne->facture_id !== $facture->id || $ligne->quantiteRetournable() <= 0, 409, __('Cette ligne ne peut pas être retournée.'));
+            $quantite = $validated['quantite'] ?? $ligne->quantiteRetournable();
+            abort_if($quantite > $ligne->quantiteRetournable(), 422, __('La quantité retournée dépasse la quantité vendue restante.'));
             $sessionRemboursement = CaisseSession::where('user_id', $request->user()->id)
                 ->where('statut', 'ouverte')
                 ->lockForUpdate()
@@ -412,8 +415,8 @@ class CaisseController extends Controller
 
             $oldValues = $ligne->toArray();
             $montantRembourseAvant = (float) $facture->ligneFactures()->sum('montant_rembourse');
-            $remboursement = $facture->calculerRemboursementPourLigne($ligne);
-            $ligne->retourner($validated['motif'], $remboursement + [
+            $remboursement = $facture->calculerRemboursementPourLigne($ligne, $quantite);
+            $ligne->retourner($validated['motif'], $quantite, $remboursement + [
                 'remboursement_caisse_session_id' => $sessionRemboursement->id,
             ]);
             AuditLog::log('retour', 'ligne_factures', $ligne->id, $oldValues, $ligne->fresh()->toArray(), 'Retour article');

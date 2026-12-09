@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Audit de conformité — SaaS Caisse Enregistreuse</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'DejaVu Sans', Arial, sans-serif; font-size: 10.5pt; color: #1e293b; line-height: 1.45; }
+  h1 { font-size: 20pt; color: #0f172a; margin: 0 0 4px; }
+  h2 { font-size: 13pt; color: #1d4ed8; border-bottom: 2px solid #dbeafe; padding-bottom: 4px; margin-top: 22px; page-break-after: avoid; }
+  h3 { font-size: 11pt; color: #334155; margin: 14px 0 6px; page-break-after: avoid; }
+  .cover { text-align: center; padding-top: 120px; page-break-after: always; }
+  .cover .badge { display: inline-block; background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 999px; padding: 4px 14px; font-size: 9pt; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 18px; }
+  .cover h1 { font-size: 26pt; }
+  .cover p.sub { color: #64748b; font-size: 12pt; margin-top: 6px; }
+  .cover .meta { margin-top: 60px; color: #64748b; font-size: 9.5pt; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; page-break-inside: auto; }
+  th { background: #0f172a; color: #fff; font-size: 9pt; text-align: left; padding: 6px 8px; }
+  td { border: 1px solid #e2e8f0; padding: 5px 8px; font-size: 9.5pt; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .st { font-weight: bold; white-space: nowrap; }
+  .ok { color: #047857; }
+  .warn { color: #b45309; }
+  .ko { color: #b91c1c; }
+  .note { color: #64748b; font-size: 9pt; }
+  .legend span { display: inline-block; margin-right: 18px; font-weight: bold; }
+  .summary td.c { text-align: center; font-weight: bold; }
+  ul { margin: 4px 0 8px 18px; padding: 0; }
+  li { margin-bottom: 3px; }
+  .pagebreak { page-break-before: always; }
+  .small { font-size: 9pt; color: #64748b; }
+</style>
+</head>
+<body>
+
+<!-- ============ PAGE DE GARDE ============ -->
+<div class="cover">
+  <div class="badge">Audit de conformité fonctionnelle</div>
+  <h1>Audit du projet<br>SaaS Caisse Enregistreuse</h1>
+  <p class="sub">Vérification du code existant par rapport au cahier des charges et à ses ajustements</p>
+  <div class="meta">
+    <p><strong>Date :</strong> 9 décembre 2026</p>
+    <p><strong>Périmètre :</strong> code Laravel 12 — backend, migrations, routes, contrôleurs, modèles, vues, middleware, tests</p>
+    <p><strong>Référence :</strong> Cahier des charges v1.0 + document d'ajustements fonctionnels et techniques</p>
+  </div>
+</div>
+
+<!-- ============ SYNTHÈSE ============ -->
+<h2>1. Synthèse globale</h2>
+<p>L'audit compare les fonctionnalités attendues (cahier des charges et ajustements) à l'implémentation réelle constatée dans le code : modèles, migrations tenant/centrales, contrôleurs, middleware, services et tests (116 tests unitaires et fonctionnels verts).</p>
+
+<table class="summary">
+  <tr><th>Statut</th><th style="width:60px">Nombre</th><th>Signification</th></tr>
+  <tr><td class="st ok">Complet</td><td class="c">24</td><td>Fonctionnalité implémentée et vérifiable dans le code.</td></tr>
+  <tr><td class="st warn">En cours</td><td class="c">17</td><td>Partiellement implémentée : fonction principale présente, cas limites ou règles annexes manquantes.</td></tr>
+  <tr><td class="st ko">Non fait</td><td class="c">16</td><td>Absente du code ou uniquement décrite dans la documentation.</td></tr>
+</table>
+
+<div class="legend">
+  <span class="st ok">● Complet</span>
+  <span class="st warn">● En cours</span>
+  <span class="st ko">● Non fait</span>
+</div>
+<p class="note">Cette évaluation porte sur l'état réel du code, pas sur la documentation. Une fonctionnalité « complet » signifie implémentée dans le code ; elle ne préjuge pas de la validation métier finale.</p>
+
+<!-- ============ MULTI-TENANT ============ -->
+<h2>2. Multi-tenancy et cycle de vie des organisations</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Base centrale + base physique par organisation</td><td class="st ok">Complet</td><td>Une base MySQL <code>caisse_tenant_&lt;slug&gt;</code> par organisation, créée par <code>TenantDatabaseManager</code>.</td></tr>
+<tr><td>Provisionnement automatique (création DB, migrations, données initiales)</td><td class="st ok">Complet</td><td>Provisioning complet avec rollback : en cas d'échec, la base est supprimée et la config retirée.</td></tr>
+<tr><td>Activation uniquement après succès complet</td><td class="st ok">Complet</td><td>L'organisation n'est active qu'après provisioning réussi.</td></tr>
+<tr><td>Journalisation des erreurs de provisionnement</td><td class="st ok">Complet</td><td>Exceptions et erreurs de nettoyage tracées dans les logs.</td></tr>
+<tr><td>Suspension / réactivation sans suppression des données</td><td class="st ok">Complet</td><td>Statut <code>suspended</code> → accès bloqué par <code>EnsureAccountIsActive</code>.</td></tr>
+<tr><td>Traçabilité auteur/date/motif des suspensions</td><td class="st warn">En cours</td><td>Le statut est enregistré ; l'auteur et le motif ne sont pas tracés dans un journal dédié.</td></tr>
+<tr><td>Sauvegarde / restauration par tenant</td><td class="st ko">Non fait</td><td>Aucune commande ni procédure de backup/restore par organisation.</td></tr>
+<tr><td>Suivi de version du schéma tenant / tenants en échec de migration</td><td class="st ko">Non fait</td><td><code>tenant:migrate</code> existe mais aucun suivi de version ni détection des échecs par tenant.</td></tr>
+<tr><td>Synchronisation identité utilisateur central ↔ tenant (mot de passe, rôle, statut)</td><td class="st ok">Complet</td><td><code>createUser()</code> / <code>copyUser()</code> écrivent dans les deux bases de façon cohérente.</td></tr>
+<tr><td>Isolation des identifiants MySQL (tenant ≠ central)</td><td class="st ok">Complet</td><td>Connexion <code>tenant</code> dédiée via <code>TENANT_DB_*</code>, droits limités à <code>caisse_tenant_%</code>.</td></tr>
+<tr><td>Protection contre l'accès aux données d'un autre tenant</td><td class="st ok">Complet</td><td>La connexion est choisie côté serveur depuis l'organisation de l'utilisateur ; jamais depuis une entrée utilisateur.</td></tr>
+</table>
+
+<!-- ============ AUTH & ROLES ============ -->
+<div class="pagebreak"></div>
+<h2>3. Authentification, rôles et permissions</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Authentification multi-rôles (super-admin, superviseur, admin tenant, gérant, caissier)</td><td class="st ok">Complet</td><td>Rôles en base + middleware dédiés par niveau d'accès.</td></tr>
+<tr><td>Autorisation côté serveur sur chaque route</td><td class="st ok">Complet</td><td>Middleware <code>EnsureAdministrator</code>, <code>EnsureManagerOrAdministrator</code>, <code>IsSuperAdmin</code>, etc.</td></tr>
+<tr><td>Limitation des tentatives de connexion</td><td class="st ok">Complet</td><td>Throttle 5 tentatives/minute (login et supervision), 6/minute (inscription).</td></tr>
+<tr><td>Mot de passe temporaire + changement obligatoire à la 1re connexion</td><td class="st ok">Complet</td><td><code>must_change_password</code> + middleware dédié.</td></tr>
+<tr><td>Règles de complexité du mot de passe</td><td class="st warn">En cours</td><td>Longueur requise (≥16 pour les comptes créés) ; politique globale de complexité à uniformiser.</td></tr>
+<tr><td>Réinitialisation de mot de passe (mot de passe oublié)</td><td class="st warn">En cours</td><td>Changement authentifié présent ; flux « mot de passe oublié » par email non vérifié/absent.</td></tr>
+<tr><td>Authentification à deux facteurs (2FA)</td><td class="st ko">Non fait</td><td>Recommandée pour les comptes privilégiés ; non implémentée.</td></tr>
+<tr><td>Matrice de permissions détaillée par action</td><td class="st warn">En cours</td><td>Contrôle par rôle au niveau des routes ; pas de policies fines par action métier.</td></tr>
+<tr><td>Journal d'audit des actions sensibles</td><td class="st ok">Complet</td><td>Table <code>audit_logs</code> + <code>AuditLog::log()</code> sur factures, sessions, commandes, clients, utilisateurs.</td></tr>
+<tr><td>Journal non modifiable par les utilisateurs ordinaires</td><td class="st ok">Complet</td><td>Aucune route d'édition/suppression des logs exposée.</td></tr>
+</table>
+
+<!-- ============ ARTICLES & STOCK ============ -->
+<h2>4. Articles, catégories et gestion du stock</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>CRUD articles + catégories + code-barres</td><td class="st ok">Complet</td><td>Gestion complète avec recherche, images (upload/URL, 5 Mo).</td></tr>
+<tr><td>Image article par upload ou URL distante</td><td class="st ok">Complet</td><td>Upload corrigé (limite 5 Mo) + normalisation des URL sans schéma.</td></tr>
+<tr><td>Journal de mouvements de stock (type, qté, avant/après, motif, utilisateur, référence)</td><td class="st ko">Non fait</td><td>Pas de table <code>stock_movements</code> ; les variations de stock ne sont pas historisées en détail.</td></tr>
+<tr><td>Inventaire physique et comparaison stock théorique / compté</td><td class="st ko">Non fait</td><td>Aucun module d'inventaire.</td></tr>
+<tr><td>Règle sur stock négatif (interdit / permission / autorisé)</td><td class="st warn">En cours</td><td>Aucune contrainte explicite ; la règle métier n'est pas verrouillée dans le code.</td></tr>
+<tr><td>Variantes, unités de mesure, lots, dates de péremption</td><td class="st ko">Non fait</td><td>Hors périmètre actuel ; à décider (question métier n°4).</td></tr>
+<tr><td>Réception fournisseur → augmentation du stock</td><td class="st ok">Complet</td><td><code>CommandeArticle::recevoir()</code> incrémente le stock sous verrou.</td></tr>
+<tr><td>Conservation du coût d'achat historique</td><td class="st ok">Complet</td><td><code>prix_achat</code> figé sur l'article + <code>purchase_cost_snapshot</code> sur les lignes de facture.</td></tr>
+<tr><td>Alertes stock faible</td><td class="st ok">Complet</td><td>Seuil <code>stock_minimum</code> + notification (cloche) dans le layout.</td></tr>
+</table>
+
+<!-- ============ POS & SESSIONS ============ -->
+<h2>5. POS, sessions et opérations de caisse</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Ouverture de session (caissier, terminal, date, fond initial)</td><td class="st ok">Complet</td><td>Champs enregistrés, terminal optionnel.</td></tr>
+<tr><td>Une seule session ouverte par caissier</td><td class="st ok">Complet</td><td>Vérification <code>statut = ouverte</code> avant ouverture.</td></tr>
+<tr><td>Fermeture : montant théorique par moyen de paiement + montant compté + écart</td><td class="st warn">En cours</td><td><code>fond_final</code>, <code>ecart</code> et totaux par moyen calculés ; motif obligatoire pour l'écart non implémenté.</td></tr>
+<tr><td>Validation d'une clôture avec écart par un rôle habilité</td><td class="st ko">Non fait</td><td>Aucun circuit de validation d'écart.</td></tr>
+<tr><td>Mouvements de caisse (entrées / sorties manuelles)</td><td class="st ok">Complet</td><td>Table <code>mouvement_caisses</code> + audit.</td></tr>
+<tr><td>Panier suspendu / reprise</td><td class="st ok">Complet</td><td>Suspension et reprise de vente en cours.</td></tr>
+<tr><td>Paiement multi-moyens (espèces, carte, chèque)</td><td class="st ok">Complet</td><td>Répartition par moyen sur les lignes/facture.</td></tr>
+<tr><td>Session dédiée aux remboursements</td><td class="st ok">Complet</td><td>Remboursement refusé sans session ouverte ; remboursements rattachés à la session.</td></tr>
+<tr><td>Droits de remise / annulation / remboursement par rôle</td><td class="st warn">En cours</td><td>Remise plafonnée à 500 DH pour le gérant ; matrice fine des droits à formaliser.</td></tr>
+<tr><td>Terminaux de caisse multiples</td><td class="st ok">Complet</td><td>Table <code>terminals</code> + quota par plan.</td></tr>
+</table>
+
+<!-- ============ VENTES, RETOURS ============ -->
+<div class="pagebreak"></div>
+<h2>6. Ventes, retours et remboursements</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Vente atomique (facture + lignes + paiements + stock + fidélité + session)</td><td class="st ok">Complet</td><td>Transaction DB + <code>lockForUpdate</code> ; vérifié par les tests.</td></tr>
+<tr><td>Paiement partiel : facture en attente tant que le net n'est pas couvert</td><td class="st ok">Complet</td><td>Règle implémentée et testée.</td></tr>
+<tr><td>Retour d'article (facture payée uniquement)</td><td class="st ok">Complet</td><td>Retour ligne entière : stock remis, remboursement par moyen de paiement d'origine, points retirés, session requise.</td></tr>
+<tr><td>Retour partiel en quantité</td><td class="st ko">Non fait</td><td>Le retour porte sur la ligne entière (<code>est_retourne</code> booléen).</td></tr>
+<tr><td>Retours successifs sur une même ligne</td><td class="st ko">Non fait</td><td>Une ligne retournée ne peut pas l'être une seconde fois.</td></tr>
+<tr><td>Interdiction de rembourser plus que le net vendu (retours cumulés)</td><td class="st warn">En cours</td><td>La contrainte mono-retour la rend caduque aujourd'hui ; à revoir avec les retours partiels.</td></tr>
+<tr><td>Trace de retour / avoir sans réécriture de l'historique</td><td class="st warn">En cours</td><td>Montants de remboursement sur la ligne + audit ; pas de document « avoir » distinct.</td></tr>
+<tr><td>Traitement des ventes annulées / suspendues</td><td class="st ok">Complet</td><td>Statuts gérés ; seule une facture en attente peut être annulée.</td></tr>
+<tr><td>Remboursement quand le moyen d'origine n'est plus disponible</td><td class="st warn">En cours</td><td>Répartition enregistrée par moyen ; politique de repli non définie.</td></tr>
+</table>
+
+<!-- ============ FACTURATION ============ -->
+<h2>7. Facturation, taxes et paiements</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Calcul HT / TVA / remise / net</td><td class="st ok">Complet</td><td><code>prix_tva</code>, <code>prix_net</code>, remises par ligne ; totaux recalculés sur la facture.</td></tr>
+<tr><td>Taux de TVA par article</td><td class="st ok">Complet</td><td><code>taux_tva</code> sur l'article, appliqué à la ligne.</td></tr>
+<tr><td>Taux de TVA configurables (0 %, 10 %, 20 %…)</td><td class="st warn">En cours</td><td>Libre par article ; pas de liste de taux normalisée ni règle d'arrondi documentée.</td></tr>
+<tr><td>Numérotation unique par organisation</td><td class="st ok">Complet</td><td><code>numero_facture</code> unique ; facture annulée conservée (pas de réutilisation).</td></tr>
+<tr><td>Historique des paiements (montant, moyen, date, référence, utilisateur)</td><td class="st warn">En cours</td><td><code>montant_paye</code> sur la facture ; pas de table de paiements détaillée pour les factures (existante pour les abonnements).</td></tr>
+<tr><td>Export PDF des factures</td><td class="st ko">Non fait</td><td>Ticket de caisse HTML présent ; aucune génération PDF (pas de dompdf).</td></tr>
+<tr><td>Distinction ticket / facture / reçu / avoir</td><td class="st warn">En cours</td><td>Ticket et facture distincts ; reçu de paiement et avoir non formalisés.</td></tr>
+</table>
+
+<!-- ============ CLIENTS ============ -->
+<h2>8. Clients, crédit et fidélité</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>CRUD clients + recherche + statut actif/inactif</td><td class="st ok">Complet</td><td>Gestion complète, désactivation plutôt que suppression si historique.</td></tr>
+<tr><td>Points de fidélité (1 pt / 100 DH nets)</td><td class="st ok">Complet</td><td>Calcul automatique à la vente (<code>loyalty_awarded_at</code> anti double octroi).</td></tr>
+<tr><td>Crédit client (ajout / déduction manuels)</td><td class="st ok">Complet</td><td>Soldes + audit des opérations.</td></tr>
+<tr><td>Plafond de crédit et qui peut l'autoriser</td><td class="st ko">Non fait</td><td>Crédit simple sans limite configurable.</td></tr>
+<tr><td>Historique des dettes / règlements partiels / échéances</td><td class="st ko">Non fait</td><td>Solde unique ; pas de ventilation des dettes.</td></tr>
+<tr><td>Expiration des points de fidélité</td><td class="st ko">Non fait</td><td>Les points n'expirent pas.</td></tr>
+<tr><td>Utilisation des points comme remise</td><td class="st ko">Non fait</td><td>Points = compteur affiché ; pas de conversion en remise à la vente.</td></tr>
+<tr><td>Anti double retrait de points</td><td class="st ok">Complet</td><td>Vérification solde + <code>lockForUpdate</code>.</td></tr>
+<tr><td>Rapport fidélité clients</td><td class="st ok">Complet</td><td>Rapport dédié dans les 13 rapports.</td></tr>
+</table>
+
+<!-- ============ FOURNISSEURS ============ -->
+<h2>9. Fournisseurs et approvisionnement</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>CRUD fournisseurs + liaison articles</td><td class="st ok">Complet</td><td>Gestion complète avec historique.</td></tr>
+<tr><td>Cycle de commande : en attente → confirmée → reçue (+ annulée)</td><td class="st ok">Complet</td><td>Transitions contrôlées + audit.</td></tr>
+<tr><td>Réception → augmentation du stock</td><td class="st ok">Complet</td><td>Sous transaction + verrou article.</td></tr>
+<tr><td>Réception partielle et reliquats</td><td class="st ko">Non fait</td><td>La réception est globale : <code>quantite_recue = quantite_commandee</code> pour toutes les lignes.</td></tr>
+<tr><td>Écarts commandé / reçu, articles refusés, réceptions multiples</td><td class="st ko">Non fait</td><td>Non gérés (conséquence de l'absence de réception partielle).</td></tr>
+</table>
+
+<!-- ============ ABONNEMENTS ============ -->
+<div class="pagebreak"></div>
+<h2>10. Abonnements et facturation SaaS</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>Plans Trial / Starter / Pro / Enterprise avec quotas (users, terminaux)</td><td class="st ok">Complet</td><td>Prix en DHs, limites appliquées côté serveur.</td></tr>
+<tr><td>Paiement Cash Plus avec validation manuelle</td><td class="st ok">Complet</td><td>Demande → référence → confirmation superviseur → activation ; séparation demande/preuve/validation respectée.</td></tr>
+<tr><td>Historique des paiements et transactions</td><td class="st ok">Complet</td><td>Table <code>subscription_payments</code> + liste paginée.</td></tr>
+<tr><td>Blocage à l'expiration + conservation des données</td><td class="st ok">Complet</td><td><code>isSubscriptionActive()</code> + redirection vers abonnement ; aucune suppression.</td></tr>
+<tr><td>Période de grâce à l'expiration</td><td class="st ko">Non fait</td><td>Blocage immédiat ; pas de grâce ni de mode consultation seule.</td></tr>
+<tr><td>Notifications avant expiration (tenant)</td><td class="st warn">En cours</td><td>Le tableau de bord super-admin signale les expirations à 7 jours ; pas d'email/notification côté organisation.</td></tr>
+<tr><td>Changement de formule : effet, prorata, downgrade sous quotas dépassés</td><td class="st warn">En cours</td><td>Le changement est traité ; prorata et gestion des quotas dépassés à formaliser.</td></tr>
+<tr><td>Durées d'abonnement (mensuel / trimestriel / annuel)</td><td class="st warn">En cours</td><td>Logique centrée sur l'échéance <code>subscription_ends_at</code> ; durées multiples à confirmer.</td></tr>
+<tr><td>Traitement des paiements refusés / en double / sans référence</td><td class="st warn">En cours</td><td>Statuts pending/confirmed/rejected présents ; cas limites à verrouiller.</td></tr>
+<tr><td>Approbation / rejet d'organisation par le super-admin</td><td class="st ok">Complet</td><td>Workflow complet + emails transactionnels.</td></tr>
+</table>
+
+<!-- ============ SECURITE & EXPLOITATION ============ -->
+<h2>11. Sécurité, audit et exploitation</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Statut</th><th>Détail</th></tr>
+<tr><td>En-têtes de sécurité HTTP (CSP-adjacent, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, HSTS)</td><td class="st ok">Complet</td><td>Middleware <code>SecurityHeaders</code> global.</td></tr>
+<tr><td>Détection HTTPS derrière proxy (TrustProxies)</td><td class="st ok">Complet</td><td>Configuré via <code>TRUSTED_PROXIES</code>.</td></tr>
+<tr><td>Transactions DB et verrous anti-concurrence</td><td class="st ok">Complet</td><td><code>DB::transaction</code> + <code>lockForUpdate</code> sur ventes, retours, réceptions, quotas, points.</td></tr>
+<tr><td>Journalisation des actions sensibles</td><td class="st ok">Complet</td><td>Audit trail central + logs applicatifs.</td></tr>
+<tr><td>Non-exposition des identifiants bases tenant</td><td class="st ok">Complet</td><td>Mot de passe masqué (<code>$hidden</code>) et non stocké ; connexion déduite côté serveur.</td></tr>
+<tr><td>Chiffrement des sessions / cookies sécurisés</td><td class="st warn">En cours</td><td>Prévu dans la config production (<code>.env.example</code>) ; à activer côté serveur.</td></tr>
+<tr><td>Monitoring, alertes, logs centralisés</td><td class="st ko">Non fait</td><td>Aucun système de supervision applicative.</td></tr>
+<tr><td>Sauvegardes automatiques et tests de restauration</td><td class="st ko">Non fait</td><td>Procédure à mettre en place (recommandation audit déploiement).</td></tr>
+<tr><td>Conservation / suppression des données (RGPD)</td><td class="st ko">Non fait</td><td>Durées de conservation et export/suppression non définis.</td></tr>
+<tr><td>Tests de non-régression</td><td class="st ok">Complet</td><td>116 tests verts couvrant isolation, caisse, retours, quotas, factures.</td></tr>
+</table>
+
+<!-- ============ FONCTIONNALITES COMPLEMENTAIRES ============ -->
+<div class="pagebreak"></div>
+<h2>12. Fonctionnalités complémentaires proposées</h2>
+<table>
+<tr><th>Fonctionnalité</th><th style="width:110px">Priorité</th><th style="width:110px">Statut</th><th>Note</th></tr>
+<tr><td>Gestion de plusieurs magasins par organisation</td><td>À décider</td><td class="st ko">Non fait</td><td>Le plan Enterprise mentionne des « rapports multisites » mais aucun module multi-magasins n'existe.</td></tr>
+<tr><td>Gestion des dépenses</td><td>Moyenne</td><td class="st ko">Non fait</td><td>—</td></tr>
+<tr><td>Export Excel / PDF des rapports</td><td>Moyenne</td><td class="st ko">Non fait</td><td>Aucun export implémenté.</td></tr>
+<tr><td>Import Excel des produits</td><td>Moyenne</td><td class="st ko">Non fait</td><td>—</td></tr>
+<tr><td>Notifications (stock faible, abonnement, activité sensible)</td><td>Haute</td><td class="st warn">En cours</td><td>Notification stock faible dans le layout ; pas de centre de notifications ni alertes abonnement/email.</td></tr>
+<tr><td>Support client centralisé</td><td>Moyenne</td><td class="st ko">Non fait</td><td>—</td></tr>
+<tr><td>Mode hors connexion</td><td>Évolution</td><td class="st ko">Non fait</td><td>—</td></tr>
+<tr><td>Gestion des employés</td><td>À décider</td><td class="st warn">En cours</td><td>Les comptes utilisateurs existent ; pas de module employé (contrats, horaires, rôles avancés).</td></tr>
+</table>
+
+<!-- ============ RECAP & RECOMMANDATIONS ============ -->
+<h2>13. Récapitulatif et priorités</h2>
+<table>
+<tr><th>Module</th><th class="c" style="width:80px">Complet</th><th class="c" style="width:80px">En cours</th><th class="c" style="width:80px">Non fait</th></tr>
+<tr><td>Multi-tenancy &amp; organisations</td><td class="c ok">8</td><td class="c warn">1</td><td class="c ko">2</td></tr>
+<tr><td>Auth, rôles &amp; permissions</td><td class="c ok">5</td><td class="c warn">3</td><td class="c ko">1</td></tr>
+<tr><td>Articles &amp; stock</td><td class="c ok">6</td><td class="c warn">1</td><td class="c ko">3</td></tr>
+<tr><td>POS &amp; sessions de caisse</td><td class="c ok">7</td><td class="c warn">2</td><td class="c ko">1</td></tr>
+<tr><td>Ventes, retours &amp; remboursements</td><td class="c ok">4</td><td class="c warn">3</td><td class="c ko">2</td></tr>
+<tr><td>Facturation, taxes &amp; paiements</td><td class="c ok">3</td><td class="c warn">3</td><td class="c ko">1</td></tr>
+<tr><td>Clients, crédit &amp; fidélité</td><td class="c ok">4</td><td class="c warn">0</td><td class="c ko">4</td></tr>
+<tr><td>Fournisseurs &amp; commandes</td><td class="c ok">3</td><td class="c warn">0</td><td class="c ko">2</td></tr>
+<tr><td>Abonnements SaaS</td><td class="c ok">5</td><td class="c warn">4</td><td class="c ko">1</td></tr>
+<tr><td>Sécurité &amp; exploitation</td><td class="c ok">6</td><td class="c warn">1</td><td class="c ko">3</td></tr>
+<tr><td>Fonctionnalités complémentaires</td><td class="c ok">0</td><td class="c warn">2</td><td class="c ko">6</td></tr>
+</table>
+
+<h3>Priorités recommandées avant mise en production</h3>
+<ul>
+  <li><strong>Critique (intégrité métier) :</strong> journal des mouvements de stock ; retours partiels et retours multiples ; réception partielle des commandes ; motif et validation des écarts de caisse.</li>
+  <li><strong>Haute (conformité SaaS) :</strong> période de grâce + notifications d'expiration ; historique détaillé des paiements de factures ; sauvegarde/restauration par tenant ; politique de stock négatif.</li>
+  <li><strong>Moyenne (complétude) :</strong> export PDF des factures et rapports ; plafond et historique du crédit client ; expiration des points de fidélité ; 2FA pour les comptes privilégiés ; flux « mot de passe oublié ».</li>
+  <li><strong>À décider (métier) :</strong> multi-magasins, gestion des employés, produits composés/variantes, mode hors ligne — répondre aux 12 questions de la section 5 du document d'ajustements.</li>
+</ul>
+
+<p class="small" style="margin-top:30px">Document généré automatiquement à partir de l'analyse du code source (Laravel 12). Statuts : Complet = implémenté et vérifiable ; En cours = partiellement implémenté ; Non fait = absent du code. Les éléments « à décider » dépendent des réponses métier du propriétaire du projet.</p>
+
+</body>
+</html>

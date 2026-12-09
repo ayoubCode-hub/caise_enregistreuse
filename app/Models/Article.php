@@ -118,13 +118,52 @@ class Article extends Model
         });
     }
 
-    public function decrementerStock($quantite)
+    public function decrementerStock($quantite, string $type = 'sortie', ?string $motif = null, ?string $reference = null)
     {
-        $this->decrement('quantite_stock', $quantite);
+        $article = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
+        $stockAvant = (int) $article->quantite_stock;
+
+        if ($stockAvant < $quantite) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'quantite' => __('Stock insuffisant pour « :article » (disponible : :disponible).', [
+                    'article' => $article->nom,
+                    'disponible' => $stockAvant,
+                ]),
+            ]);
+        }
+
+        $article->decrement('quantite_stock', $quantite);
+        $this->quantite_stock = $article->fresh()->quantite_stock;
+
+        StockMovement::create([
+            'article_id' => $article->id,
+            'type' => $type,
+            'quantite' => -$quantite,
+            'stock_avant' => $stockAvant,
+            'stock_apres' => $stockAvant - $quantite,
+            'motif' => $motif,
+            'reference' => $reference,
+            'user_id' => auth()->id(),
+        ]);
     }
 
-    public function incrementerStock($quantite)
+    public function incrementerStock($quantite, string $type = 'entree', ?string $motif = null, ?string $reference = null)
     {
-        $this->increment('quantite_stock', $quantite);
+        $article = static::whereKey($this->id)->lockForUpdate()->firstOrFail();
+        $stockAvant = (int) $article->quantite_stock;
+
+        $article->increment('quantite_stock', $quantite);
+        $this->quantite_stock = $article->fresh()->quantite_stock;
+
+        StockMovement::create([
+            'article_id' => $article->id,
+            'type' => $type,
+            'quantite' => $quantite,
+            'stock_avant' => $stockAvant,
+            'stock_apres' => $stockAvant + $quantite,
+            'motif' => $motif,
+            'reference' => $reference,
+            'user_id' => auth()->id(),
+        ]);
     }
 }

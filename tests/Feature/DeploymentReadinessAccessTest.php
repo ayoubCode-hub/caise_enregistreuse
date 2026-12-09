@@ -56,7 +56,7 @@ class DeploymentReadinessAccessTest extends TestCase
             'email' => 'expire@example.com',
             'plan' => 'trial',
             'status' => 'active',
-            'trial_ends_at' => now()->subDay(),
+            'trial_ends_at' => now()->subDays(10),
         ]);
 
         OrganizationDatabase::create([
@@ -107,6 +107,41 @@ class DeploymentReadinessAccessTest extends TestCase
         $this->actingAs($admin)
             ->get(route('subscription.index'))
             ->assertOk();
+    }
+
+    public function test_expired_subscription_within_grace_period_keeps_access(): void
+    {
+        config(['subscription.grace_days' => 7]);
+
+        $organization = Organization::create([
+            'name' => 'Magasin Grâce',
+            'slug' => 'magasin-grace',
+            'email' => 'grace@example.com',
+            'plan' => 'trial',
+            'status' => 'active',
+            'trial_ends_at' => now()->subDay(),
+        ]);
+
+        $admin = User::factory()->create([
+            'email' => 'admin@grace.example',
+            'role' => 'administrateur',
+            'organization_id' => $organization->id,
+            'is_active' => true,
+            'must_change_password' => false,
+            'password' => 'SecretPassword123!',
+        ]);
+
+        $cashier = User::factory()->create([
+            'email' => 'caissier@grace.example',
+            'role' => 'caissier',
+            'organization_id' => $organization->id,
+            'is_active' => true,
+            'must_change_password' => false,
+            'password' => 'SecretPassword123!',
+        ]);
+
+        $this->actingAs($cashier)->get(route('dashboard'))->assertOk();
+        $this->actingAs($cashier)->get(route('dashboard'))->assertSessionHas('subscription_grace');
     }
 
     public function test_super_admin_cannot_manage_tenant_user_through_admin_users_routes(): void

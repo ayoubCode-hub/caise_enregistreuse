@@ -13,9 +13,11 @@ use App\Http\Controllers\CommandeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FactureController;
 use App\Http\Controllers\FournisseurController;
+use App\Http\Controllers\InventaireController;
 use App\Http\Controllers\OrganizationController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\StockMovementController;
 use App\Http\Controllers\SystemAccountController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\EnsureAccountIsActive;
@@ -118,8 +120,10 @@ Route::middleware(['auth', EnsureAccountIsActive::class, EnsurePasswordIsChanged
         Route::get('articles/search', [ArticleController::class, 'search'])->name('articles.search');
         Route::get('clients/search', [ClientController::class, 'search'])->name('clients.search');
         Route::get('rapports/stock-faible', [RapportController::class, 'stockFaible'])->name('rapports.stock-faible');
+        Route::get('stock-mouvements', [StockMovementController::class, 'index'])->name('stock-mouvements.index');
 
         Route::resource('factures', FactureController::class)->only(['index', 'show']);
+        Route::get('factures/{id}/pdf', [FactureController::class, 'pdf'])->name('factures.pdf');
         Route::post('factures/{id}/mark-as-paid', [FactureController::class, 'markAsPaid'])->name('factures.mark-as-paid');
 
         Route::middleware(EnsureManagerOrAdministrator::class)->group(function () {
@@ -139,6 +143,10 @@ Route::middleware(['auth', EnsureAccountIsActive::class, EnsurePasswordIsChanged
             Route::post('commandes/{commande}/confirmer', [CommandeController::class, 'confirmer'])->name('commandes.confirmer');
             Route::post('commandes/{commande}/recevoir', [CommandeController::class, 'recevoir'])->name('commandes.recevoir');
             Route::post('commandes/{commande}/annuler', [CommandeController::class, 'annuler'])->name('commandes.annuler');
+
+            Route::resource('inventaires', InventaireController::class)->only(['index', 'store', 'show']);
+            Route::post('inventaires/{inventaire}/saisir', [InventaireController::class, 'saisir'])->name('inventaires.saisir');
+            Route::post('inventaires/{inventaire}/valider', [InventaireController::class, 'valider'])->name('inventaires.valider');
 
             Route::prefix('rapports')->name('rapports.')->group(function () {
                 Route::get('/', [RapportController::class, 'index'])->name('index');

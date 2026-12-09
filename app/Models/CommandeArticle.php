@@ -55,17 +55,35 @@ class CommandeArticle extends Model
         return $this;
     }
 
-    public function recevoir(): void
+    public function recevoir(?int $quantite = null): void
     {
         $article = $this->article()->lockForUpdate()->firstOrFail();
         $quantiteRestante = $this->quantite_commandee - $this->quantite_recue;
 
-        if ($quantiteRestante <= 0) {
+        if ($quantite === null) {
+            $quantite = $quantiteRestante;
+        }
+
+        if ($quantite <= 0) {
             return;
         }
 
-        $article->incrementerStock($quantiteRestante);
+        if ($quantite > $quantiteRestante) {
+            throw new \RuntimeException(sprintf(
+                'La quantité reçue (%d) dépasse le reste à recevoir (%d) pour « %s ».',
+                $quantite,
+                $quantiteRestante,
+                $article->nom
+            ));
+        }
+
+        $article->incrementerStock($quantite, 'reception', 'Réception commande fournisseur', 'CMD-'.$this->commande_id);
         $article->forceFill(['prix_achat' => $this->prix_unitaire])->save();
-        $this->update(['quantite_recue' => $this->quantite_commandee]);
+        $this->increment('quantite_recue', $quantite);
+    }
+
+    public function estComplet(): bool
+    {
+        return $this->quantite_recue >= $this->quantite_commandee;
     }
 }

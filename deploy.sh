@@ -26,9 +26,12 @@ echo "[3/9] Installation des dépendances Composer..."
 composer install --no-dev --optimize-autoloader --no-interaction
 
 # 4. Installation et compilation des assets frontend
+# NB : npm ci complet requis — vite/tailwind sont des devDependencies
+# nécessaires au build. On peut élaguer ensuite avec npm prune --omit=dev.
 echo "[4/9] Compilation des assets frontend..."
-npm ci --omit=dev
+npm ci
 npm run build
+npm prune --omit=dev 2>/dev/null || true
 
 # 5. Migrations de base de données
 echo "[5/9] Migrations de la base centrale..."

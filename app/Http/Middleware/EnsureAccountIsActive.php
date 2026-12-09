@@ -33,16 +33,20 @@ class EnsureAccountIsActive
             }
 
             if ($organization && ! $organization->isSubscriptionActive()) {
-                $allowedWhenExpired = $user->isAdministrateur()
-                    && $request->routeIs('subscription.*', 'logout', 'password.change', 'password.change.update', 'locale.update');
+                if ($organization->isInGracePeriod()) {
+                    $request->session()->flash('subscription_grace', __('Votre abonnement a expiré. Vous êtes en période de grâce — renouvelez rapidement pour éviter toute interruption.'));
+                } else {
+                    $allowedWhenExpired = $user->isAdministrateur()
+                        && $request->routeIs('subscription.*', 'logout', 'password.change', 'password.change.update', 'locale.update');
 
-                if (! $allowedWhenExpired) {
-                    if ($user->isAdministrateur() && ! $request->expectsJson()) {
-                        return redirect()->route('subscription.index')
-                            ->with('error', __('Votre abonnement a expiré. Veuillez le renouveler pour continuer.'));
+                    if (! $allowedWhenExpired) {
+                        if ($user->isAdministrateur() && ! $request->expectsJson()) {
+                            return redirect()->route('subscription.index')
+                                ->with('error', __('Votre abonnement a expiré. Veuillez le renouveler pour continuer.'));
+                        }
+
+                        return $this->denyAccess($request, 'L’abonnement de votre organisation a expiré. Veuillez contacter votre administrateur.', 403);
                     }
-
-                    return $this->denyAccess($request, 'L’abonnement de votre organisation a expiré. Veuillez contacter votre administrateur.', 403);
                 }
             }
         }
